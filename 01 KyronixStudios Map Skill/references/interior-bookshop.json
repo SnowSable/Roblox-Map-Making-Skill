@@ -1,0 +1,138 @@
+{
+  "concept": "bookshop furnished interior",
+  "indoorOnly": true,
+  "style": "realistic",
+  "profile": "desktop",
+  "textureSize": 256,
+  "terrain": {
+    "size": [
+      96,
+      150
+    ],
+    "relief": 0,
+    "segments": 16
+  },
+  "roster": {
+    "complete": false,
+    "characters": [
+      {
+        "id": "Example tall rig",
+        "height": 8,
+        "width": 4.5,
+        "depth": 4
+      }
+    ]
+  },
+  "instances": [
+    {
+      "id": "Hall",
+      "kind": "building",
+      "x": 0,
+      "z": 0,
+      "interior": {
+        "use": "bookshop",
+        "state": "kept",
+        "mezzanine": true,
+        "style": "coastal",
+        "stations": [
+          {
+            "id": "upper",
+            "asset": "reading",
+            "x": 39,
+            "z": 41,
+            "level": 1,
+            "approach": [
+              -8,
+              0
+            ]
+          },
+          {
+            "id": "archive",
+            "asset": "bookcase",
+            "x": 18,
+            "z": 44,
+            "level": 1
+          },
+          {
+            "id": "fiction",
+            "asset": "bookcase",
+            "x": 18,
+            "z": 43
+          },
+          {
+            "id": "history",
+            "asset": "bookcase",
+            "x": 38,
+            "z": 43
+          },
+          {
+            "id": "maps",
+            "asset": "bookcase",
+            "x": 48,
+            "z": 43
+          },
+          {
+            "id": "stack",
+            "asset": "reading",
+            "x": 39,
+            "z": 32,
+            "approach": [
+              -8,
+              0
+            ]
+          },
+          {
+            "id": "plants",
+            "asset": "plant",
+            "x": 52,
+            "z": 35
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "Books",
+      "eye": [
+        12.0,
+        5,
+        12
+      ],
+      "target": [
+        -3.0,
+        5,
+        40
+      ],
+      "fov": 80
+    },
+    {
+      "id": "Reading",
+      "eye": [
+        -4.0,
+        19,
+        44
+      ],
+      "target": [
+        13.0,
+        17,
+        39
+      ],
+      "fov": 80
+    }
+  ],
+  "lighting": {
+    "sun": 2,
+    "ambient": 0.55
+  },
+  "interiorReferences": [
+    {
+      "source": "vault:References/Interiors/Split level shop.png",
+      "observed": "overlook and book display",
+      "inferred": "room sizes, room program and off-camera circulation",
+      "locked": [
+        "keep gameplay lanes clear"
+      ]
+    }
+  ]
+}

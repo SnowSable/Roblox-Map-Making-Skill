@@ -1,0 +1,83 @@
+{
+  "concept": "objective furnished interior",
+  "indoorOnly": true,
+  "style": "realistic",
+  "profile": "desktop",
+  "textureSize": 256,
+  "terrain": {
+    "size": [
+      96,
+      150
+    ],
+    "relief": 0,
+    "segments": 16
+  },
+  "roster": {
+    "complete": false,
+    "characters": [
+      {
+        "id": "Example tall rig",
+        "height": 8,
+        "width": 4.5,
+        "depth": 4
+      }
+    ]
+  },
+  "instances": [
+    {
+      "id": "Hall",
+      "kind": "building",
+      "x": 0,
+      "z": 0,
+      "interior": {
+        "use": "objective",
+        "state": "kept",
+        "style": "formal"
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "Arena",
+      "eye": [
+        -14.0,
+        6,
+        4
+      ],
+      "target": [
+        3.0,
+        10,
+        31
+      ],
+      "fov": 80
+    },
+    {
+      "id": "Gallery",
+      "eye": [
+        6.0,
+        19,
+        41
+      ],
+      "target": [
+        -4.0,
+        4,
+        19
+      ],
+      "fov": 80
+    }
+  ],
+  "lighting": {
+    "sun": 2,
+    "ambient": 0.55
+  },
+  "interiorReferences": [
+    {
+      "source": "vault:References/Interiors/Ceremonial lobby.png",
+      "observed": "vertical gallery, central medallion and metal details",
+      "inferred": "room sizes, room program and off-camera circulation",
+      "locked": [
+        "keep gameplay lanes clear"
+      ]
+    }
+  ]
+}

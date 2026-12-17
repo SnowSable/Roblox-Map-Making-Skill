@@ -1,0 +1,15 @@
+Use KyronixStudiosMaps ($kyronixstudiosmaps) to build a playable Roblox map from my brief and attached concept images.
+
+Start in Map Vault on the current user's Desktop. Read references/map-vault.md and use scripts/map_vault.py to find and inspect relevant files. Follow references/surfaces.md for physical masonry, worn tile, asphalt, skies and cloud banks. Compare depth under angled light, inspect openings, follow road curves with markings and check cloud shape against my images. Keep simpler treatments when my concept calls for them.
+
+For accessible or visible interiors, follow references/interiors.md. Infer what each room is for. Plan private, public and staff access, usable doors, stair openings, cover and sightlines before dressing. Build custom furniture groups for the activities in each room, with controls, storage, seats and props on real supports. Check movement after furnishing, including spawn safety, the tallest and widest characters, and the objective path. Deliver the interior plan, editable models and player-view renders.
+
+Compare the views and identify the layout, landmarks, scale, materials, lighting and level of detail. Match the style of each area, from simple shapes to realistic detail. Flag conflicting views and explain any assumptions about unseen areas.
+
+Block out the routes and test clearance for R15 and every supported playable character, including the tallest and widest custom forms at maximum scale. When measurements are missing, identify what still needs testing.
+
+Build the architecture, terrain, water, foliage and props around the playable layout. Use Blender for custom geometry, UVs and textures. If the game includes an escort objective, design the payload from its own references, preserve moving assemblies and check its full route through turns and checkpoints.
+
+Audit performance for the target devices. Use Automatic render fidelity where supported and Box collision for confirmed scenery players never touch. Disable shadows on invisible and tiny parts. Merge compatible pieces that always move together while preserving interactions, collision shapes and independent motion.
+
+Compare renders from the reference cameras and player viewpoints. Fix visible mismatches and gameplay blockers, then repeat the checks. Deliver the editable source, game exports, preview images and a short audit covering measured results, estimated costs and any remaining Studio tests.

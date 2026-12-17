@@ -1,0 +1,34 @@
+{
+"concept":"Stylized Japanese shrine at twilight with a pagoda, lanterns and cherry trees","style":"auto","seed":16,"mood":"twilight",
+"terrain":{"size":[192,176],"segments":72,"roadLevel":0,"relief":0.31,"hills":[[-72,-74,25,34],[57,-75,24,42],[-10,-85,20,27],[84,18,22,21]]},
+"water":[{"points":[[-97,16],[-47,18],[0,17],[43,19],[97,17]],"width":26,"level":-0.78,"depth":4}],
+"roads":[{"points":[[0,-6],[0,-18],[0,-30]],"width":10,"pavement":2,"walk":false}],
+"plazas":[{"center":[0,-16],"radius":13}],
+"palette":{"grass":[74,115,75],"road":[163,154,145],"paving":[168,164,158],"water":[54,129,153]},
+"roster":{"complete":true,"notes":"Example characters only","characters":[{"id":"Tall","height":10.4,"width":4},{"id":"Wide","height":5.1,"width":6}]},
+"routes":[{"id":"shrineWalk","kind":"walk","points":[[0,0.29,35],[0,0.29,-2],[0,0.29,-9],[0,0.29,-32],[0,0.29,-42]]}],
+"instances":[
+{"id":"Crossing","kind":"woodBridge","width":13,"length":38,"x":0,"z":17,"y":0.29},
+{"id":"Gate","kind":"torii","x":0,"z":-9,"yaw":180,"opening":13,"clearHeight":13,"protected":true},
+{"id":"Sanctuary","kind":"temple","x":0,"z":-42,"yaw":180,"width":34,"depth":24},
+{"id":"Tower","kind":"pagoda","tiers":4,"x":-47,"z":-47,"yaw":213,"scale":0.9},
+{"id":"Court","kind":"pavilion","x":50,"z":-32,"yaw":135,"scale":0.74},
+{"id":"Sand","kind":"zen","x":23,"z":-18},
+{"id":"L1","kind":"stoneLantern","x":-10,"z":0},
+{"id":"L2","kind":"stoneLantern","x":10,"z":0},
+{"id":"L3","kind":"paperLantern","x":-8,"z":-22},
+{"id":"L4","kind":"paperLantern","x":8,"z":-22},
+{"id":"TreeA","kind":"orchard","height":28,"seed":4,"x":-31,"z":-2},
+{"id":"TreeB","kind":"sakura","height":20,"x":26,"z":1,"seed":19},
+{"id":"TreeC","kind":"sakura","height":28,"x":-22,"z":41,"seed":3},
+{"id":"TreeD","kind":"orchard","height":30,"x":23,"z":41,"seed":11}
+],
+"scatter":[{"kinds":["fern","rock","wildflower"],"bounds":[-48,-6,-12,2],"count":11},{"kinds":["pine","sakura"],"bounds":[-79,-70,79,-37],"count":16,"variants":3}],
+"views":[
+{"id":"approach","eye":[0,5,30],"target":[0,10,-12],"fov":78},
+{"id":"water","eye":[27,3.4,29],"target":[-6,10,-19],"fov":80},
+{"id":"garden","eye":[35,10,-7],"target":[0,6,-21],"fov":79},
+{"id":"eaves","eye":[15,8,-14],"target":[1,10,-33],"fov":76},
+{"id":"plan","eye":[64,69,79],"target":[-5,2,-12],"fov":70,"player":false}],
+"triangleBudget":410000
+}
