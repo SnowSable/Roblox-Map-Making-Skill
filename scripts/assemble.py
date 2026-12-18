@@ -1,0 +1,932 @@
+"""Compile a single measured blueprint to reusable GLBs, a full scene, colliders and an auditable plan."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import random
+import re
+from pathlib import Path
+
+import art_direction
+import visual_quality
+import interior_plan, interior_build
+import botanical
+import clearance
+import direction
+import layout_check
+import materials, masonry, pavement, sky
+import performance
+import pieces
+import shapely as sh
+import shrine
+import windows
+from landscape import Ground, footprint, spline
+from shapely.ops import nearest_points
+
+TREES = {"garden", "golden", "woodland", "sakura", "orchard", "pine", *botanical.EXTRA_TREES}
+WINDOWS = {"arcade", "gable", "dormer"}
+SOFT = {
+    "reed",
+    "fern",
+    "wildflower",
+    "petals",
+    "ivy",
+    "vine",
+    "mushroom",
+    "flowers",
+    "meadow",
+    "tuft",
+    "shrub",
+}
+
+
+def write(p, v):
+    p.write_text(json.dumps(v, indent=2, allow_nan=False), encoding="utf8")
+
+
+def ident(s):
+    if not re.fullmatch("[A-Za-z][A-Za-z0-9_-]{0,54}", s):
+        raise ValueError("use a short unique alphanumeric ID " + s)
+    return s
+
+
+def transform(x, z, deg, u, v):
+    r = math.radians(deg)
+    return x + u * math.cos(r) + v * math.sin(r), z - u * math.sin(r) + v * math.cos(r)
+
+
+def bounds(kit, group=None):
+    pts = [p for g, fs in kit.groups.items() if group is None or group == g for t, _, _ in fs for p in t]
+    if not pts:
+        raise ValueError("empty geometry")
+    return [list(map(f, zip(*pts))) for f in (min, max)]
+
+
+def make_piece(o, features, need, land, far):
+    kind = o["kind"]
+    seed = o.get("seed", 7)
+    size = o.get("height", 24)
+    quality = features.get("quality", "auto")
+    flat = quality in visual_quality.FLAT
+    if kind in shrine.KINDS:
+        return shrine.make(
+            o, need, features.get("mood") == "evil", far or features["architecture"] == "low"
+        )
+    if kind == "wall":
+        return masonry.wall(o, far or features["architecture"] == "low", need)
+    if kind == "building":
+        simple = features["architecture"] == "low"
+        if o.get("interior") and o["interior"].get("access") != "facade":
+            return interior_build.build(o, need, far or simple or quality == "medium")
+        params = dict(o)
+        if quality == "medium":
+            params["reducedTrim"] = True
+        if simple:
+            params.setdefault("roof", "flat" if features["windows"] == "block" else "gable")
+        params["simpleWindows"] = (
+            features["windows"] in ("simple", "block", "flat") or quality == "medium"
+        )
+        masonry.prepare(params, far or simple)
+        return pieces.building(params, need, far or simple)
+    if kind in WINDOWS or kind == "window":
+        style = kind if kind != "window" else ("arcade" if features["windows"] == "ornate" else "dormer")
+        if flat:
+            return visual_quality.flat_window(
+                style, o.get("bays", 1), o.get("glass", "clear"), o.get("depth")
+            )
+        return windows.bay(
+            style,
+            o.get("bays", 1),
+            o.get("glass", "clear"),
+            far or quality == "medium" or features["windows"] in ("simple", "block"),
+            o.get("seat", True),
+            o.get("depth"),
+        )
+    if kind == "arch":
+        w = max(need[0] / o["scale"] + 0.6, o.get("width", 8))
+        h = max(need[1] / o["scale"] + 0.3, o.get("spring", 9))
+        return pieces.arch(w, h, far=far or features["architecture"] == "low")
+    if kind in TREES:
+        form = features["trees"]
+        if form in ("faceted", "rounded", "stud"):
+            return art_direction.simple_tree(
+                form,
+                "garden" if flat and kind in ("pine", "snowpine", "redwood") else kind,
+                size,
+                seed,
+                far,
+            )
+        return botanical.natural(
+            kind, seed, size, o.get("density", 0.67 if form == "painted" else 1), far
+        )
+    if kind == "flowers":
+        return botanical.spray_detail(seed, o.get("height", 1))
+    if kind in ("meadow", "tuft"):
+        x, z = o["x"], o["z"]
+        if o["scale"] != 1 or o["yaw"] != 0:
+            raise ValueError("set grass width and wind rather than rotating or scaling its tile")
+
+        def ground(a, b):
+            if sh.contains_xy(land.blocked, a, b) or not sh.contains_xy(land.region, a, b):
+                return None
+            return land.height(a, b) - o["y"]
+
+        simple = features["grass"] != "blades"
+        return botanical.grass(
+            kind,
+            seed,
+            o.get("height", 0.44 if simple else 1),
+            o.get("density", 0.36 if simple else 1),
+            far or simple,
+            o.get("width", 10),
+            o.get("wind", 18),
+            (x, z),
+            ground,
+        )
+    return pieces.prop(kind, seed, far or features["props"] == "low")
+
+
+def proxy(o, k, cost, need):
+    kind = o["kind"]
+    s = o["scale"]
+    yaw = o["yaw"]
+    items = []
+
+    def box(tag, x, y, z, w, h, d, solid=True, visible=True):
+        u, v = transform(o["x"], o["z"], yaw, x * s, z * s)
+        items.append(
+            dict(
+                id=o["id"] + "_" + tag,
+                base=[u, o["y"] + y * s, v],
+                yaw=yaw,
+                group=o["id"],
+                size=[max(0.001, a * s) for a in (w, h, d)],
+                solid=solid,
+                visible=visible,
+                triangles=0,
+            )
+        )
+
+    lo, hi = bounds(k)
+    if kind in ("temple", "pagoda", "pavilion", "torii", "oniGate"):
+        h = max(need[1] / s + 1, o.get("clearHeight", 11))
+        w = max(need[0] / s + 2.3, o.get("opening", 11))
+        for i, (role, _, p, span, _) in enumerate(k.blocks):
+            if role in ("Wall", "Floor", "Altar") and p[1] < h:
+                box(str(i), p[0], p[1] - span[1] / 2, p[2], *span)
+        if kind in ("torii", "oniGate"):
+            for side in (-1, 1):
+                box("post" + str(side), side * (w / 2 + 0.91), 0, 0, 2.72, h, 2.72)
+            box("lintel", 0, h - 1, 0, w + 5, hi[1] - h + 1, 2.4)
+        else:
+            width = max(w + 14, o.get("width", 28))
+            depth = o.get("depth", 20)
+            for i in (-1, 1):
+                for j in (-1, 1):
+                    box(
+                        f"column{i}_{j}",
+                        i * (width / 2 - 0.45),
+                        0,
+                        j * (depth / 2 - 0.45),
+                        1.21,
+                        h,
+                        1.21,
+                    )
+                    if "Pillar" in k.groups or "Molding" in k.groups:
+                        box(f"inner{i}_{j}", i * (w / 2 + 0.52), 0, j * (depth / 2 - 0.45), 1.48, h, 1.48)
+                        box(
+                            f"rail{i}_{j}",
+                            i * ((width + w) / 4 + 0.79),
+                            0,
+                            j * (depth / 2 + 1.134),
+                            (width - w) * 0.5 - 1.1,
+                            3.13,
+                            0.4,
+                        )
+            box("roof", 0, h, 0, width + 7, hi[1] - h, depth + 7)
+    elif kind == "woodBridge":
+        length = o.get("length", 30)
+        width = max(o.get("width", 12), need[0] / s + 2)
+        box("deck", 0, -0.44, 0, width, 0.44, length)
+        for side in (-1, 1):
+            box("rail" + str(side), side * (width / 2 - 0.38), 0, 0, 0.43, 3.64, length)
+    elif hasattr(k, "indoor"):
+        for i, (role, x, y, z, w, h, d) in enumerate(k.indoor["collision"]):
+            box(
+                ("step" if role == "Tread" else "slab" if role == "Floor" else "inside") + str(i),
+                x - k.indoor["size"][0] / 2,
+                y,
+                z,
+                w,
+                h,
+                d,
+            )
+    elif kind == "building":
+        for i, (role, _, p, span, _) in enumerate(k.blocks):
+            if role in (
+                "Wall",
+                "Pane",
+                "Floor",
+                "Ceiling",
+                "Door",
+                "Counter",
+                "Tread",
+                "Balcony",
+                "Railing",
+                "Shelf",
+            ):
+                box(str(i), p[0], p[1] - span[1] / 2, p[2], *span)
+        # The eaves and roof need camera clearance even above walkable doors.
+        y = max(b["base"][1] + b["size"][1] for b in items) - o["y"]
+        if hi[1] * s - y > 0.1:
+            box("roof", 0, y / s, (hi[2] + lo[2]) / 2, hi[0] - lo[0], hi[1] - y / s, hi[2] - lo[2], False)
+    elif kind == "wall":
+        for i, (role, _, p, span, _) in enumerate(k.blocks):
+            if role in ("Wall", "Door"):
+                box(str(i), p[0], p[1] - span[1] / 2, p[2], *span)
+    elif kind == "arch":
+        w = max(need[0] / s + 0.6, o.get("width", 8))
+        h = max(need[1] / s + 0.3, o.get("spring", 9))
+        for side in (-1, 1):
+            box("pillar" + str(side), side * (w / 2 + 0.8), 0, 0, 1.9, h, 2.4)
+        box("head", 0, h, 0, w + 3.2, hi[1] - h, 2)
+    elif kind in TREES:
+        r = o.get("height", 24) * (0.046 if kind in ("garden", "orchard", "ancient") else 0.024)
+        if "Bark" in k.groups:
+            # Rounded/faceted models have a wider tapered stem. Stud models use a square post.
+            h = o.get("height", 24)
+            base = [p for tri, _, _ in k.groups["Bark"] for p in tri if p[1] < h * 0.1]
+            r = max([r, *[max(abs(p[0]), abs(p[2])) for p in base]])
+            if not k.blocks:
+                r = max(r, h * 0.068)
+        box("stem", 0, 0, 0, 2 * r, hi[1] * 0.59, 2 * r)
+        if "Foliage" in k.groups:
+            a, b = bounds(k, "Foliage")
+            box(
+                "crown",
+                (a[0] + b[0]) / 2,
+                a[1],
+                (a[2] + b[2]) / 2,
+                *[v - u for u, v in zip(a, b)],
+                False,
+            )
+    elif kind == "bridge":
+        box("deck", 0, -0.28, 0, 9, 0.28, 20)
+        for i in (-1, 1):
+            box("rail" + str(i), 4.26 * i, 0, 0, 0.21, 3.1, 20)
+    elif kind not in ("meadow", "tuft", "petals"):
+        box(
+            "bounds",
+            (hi[0] + lo[0]) / 2,
+            lo[1],
+            (hi[2] + lo[2]) / 2,
+            *[v - u for u, v in zip(lo, hi)],
+            kind not in SOFT,
+        )
+    if items:
+        items[0]["triangles"] = cost
+    return items
+
+
+def build(brief, out):
+    brief = visual_quality.resolve_brief(brief)
+    out.mkdir(parents=True, exist_ok=False)
+    assets = out / "library"
+    assets.mkdir()
+    maps = out / "materials"
+    maps.mkdir()
+    art = art_direction.infer(brief)
+    f = art["features"]
+    quality = f.get("quality", "auto")
+    f["mood"] = brief.get(
+        "mood",
+        "evil"
+        if re.search(r"\b(evil|cursed|demonic|ominous)\b", brief.get("concept", "").lower())
+        else "day",
+    )
+    roster = brief.get("roster")
+    profiles = clearance.profiles(roster)
+    need = (max(4.5, profiles["minWidth"]), max(8, profiles["minHeight"]))
+    specs = [dict(o) for o in brief.get("instances", [])] + direction.dress(brief)
+    interiors = []
+    for obj in specs:
+        if "interior" in obj:
+            if obj["kind"] != "building":
+                raise ValueError("interior needs a building")
+            interior_plan.prepare(obj, brief)
+        if obj["kind"] in ("wall", "building") and obj.get("style") != "shoji":
+            inferred = masonry.infer(brief, art)
+            if inferred or "masonry" in brief or quality == "auto":
+                obj.setdefault("masonry", brief.get("masonry", inferred))
+            if brief.get("profile") == "low_mobile":
+                obj.setdefault("relief", False)
+        if obj["kind"] in ("wall", "building"):
+            visual_quality.surface(obj, quality, brief.get("profile"))
+    rng = random.Random(brief.get("seed", 7))
+    roads = [spline(r["points"]) for r in brief.get("roads", [])]
+    log = []
+    pads = []
+    for o in specs:
+        if o["kind"] in ("torii", "oniGate") and f["mood"] == "evil":
+            o.setdefault("clearHeight", max(13, need[1] / o.get("scale", 1) + 1.5))
+        if "road" in o:
+            line = roads[o["road"]]
+            p = line.interpolate(o["distance"])
+            q = line.interpolate(min(line.length, o["distance"] + 0.01))
+            if p.equals(q):
+                raise ValueError("use a road distance before the end")
+            a = math.atan2(q.x - p.x, q.y - p.y)
+            offset = o["offset"]
+            o.update(x=p.x + math.cos(a) * offset, z=p.y - math.sin(a) * offset)
+            o["yaw"] = math.degrees(math.atan2(o["x"] - p.x, o["z"] - p.y))
+        elif o.get("faceRoad"):
+            p = sh.Point(o["x"], o["z"])
+            q = nearest_points(p, sh.union_all(roads))[1]
+            o["yaw"] = math.degrees(math.atan2(p.x - q.x, p.y - q.y))
+        o.setdefault("yaw", 0)
+        o.setdefault("scale", 1)
+        if o["kind"] in (
+            "temple",
+            "pagoda",
+            "pavilion",
+            "zen",
+            "arcade",
+            "gable",
+            "dormer",
+            "torii",
+            "oniGate",
+        ):
+            kind = o["kind"]
+            width, dep = {
+                "zen": (16, 12),
+                "arcade": (11 * o.get("bays", 1), 4),
+                "gable": (12 * o.get("bays", 1), 4),
+                "dormer": (12 * o.get("bays", 1), 4),
+                "torii": (20, 4),
+                "oniGate": (22, 5),
+            }.get(kind, (o.get("width", 28), o.get("depth", 20)))
+            pads.append(
+                (
+                    footprint(o["x"], o["z"], o["yaw"], width * o["scale"], dep * o["scale"]),
+                    o.get("y", 0),
+                )
+            )
+        if o["kind"] == "custom" and o.get("pad"):
+            w, d = o["pad"]
+            pads.append(
+                (footprint(o["x"], o["z"], o["yaw"], w * o["scale"], d * o["scale"]), o.get("y", 0))
+            )
+        if o["kind"] == "building":
+            dep = o.get("depth", 20) * o["scale"]
+            width = 8 * o.get("bays", 3) * max(o["scale"], (need[0] + 0.35) / 5)
+            if o.get("interior") and o["interior"].get("access") != "facade":
+                width = o["width"] * o["scale"]
+            poly = footprint(o["x"], o["z"], o["yaw"], width, dep, dep / 2)
+            pads.append((poly, o.get("y", brief.get("terrain", {}).get("roadLevel", 0))))
+    settings = dict(brief)
+    settings["terrain"] = dict(brief.get("terrain", {}))
+    settings["terrain"].setdefault("segments", 32 if f["terrain"] == "flat" else 64)
+    settings["terrain"].setdefault("erosion", 0 if f["terrain"] == "flat" else 2)
+    settings["roads"] = [
+        dict(r, dashes=r.get("dashes", f["roads"] == "high" and r.get("type") == "street"))
+        for r in brief.get("roads", [])
+    ]
+    if f["mood"] == "evil":
+        settings["palette"] = {
+            "grass": [51, 56, 54],
+            "water": [19, 45, 52],
+            "stone": [66, 62, 73],
+            **brief.get("palette", {}),
+        }
+    visual_quality.roads(settings, quality)
+    pavement.configure(settings["roads"], brief, art)
+    land = Ground(settings, pads)
+    land.t_roads = settings["roads"]
+    plan = {
+        "objects": [],
+        "routes": [],
+        "roster": roster,
+        "triangleBudget": brief.get("triangleBudget", 450000),
+    }
+    for route in brief.get("routes", []):
+        pts = [[p[0], land.floor(p[0], p[1]), p[1]] if len(p) == 2 else p for p in route["points"]]
+        plan["routes"].append(dict(route, points=pts))
+    for index, line in enumerate(land.lines):
+        if settings["roads"][index].get("walk", True):
+            plan["routes"].append(
+                dict(
+                    id="road" + str(index),
+                    kind="walk",
+                    points=[[x, land.floor(x, z), z] for x, z in line.coords],
+                )
+            )
+    audit = []
+    records = []
+    catalog = {}
+    bank = {}
+    cache = {}
+    used = {"Landscape"}
+    budget = plan["triangleBudget"]
+    count = 0
+
+    def register(key, data, kind, features, source):
+        nonlocal count
+        if key not in catalog:
+            visual_quality.palette(data, quality)
+            styles = dict(brief.get("materials", {}))
+            if (
+                kind in shrine.KINDS
+                or kind in WINDOWS
+                or kind in ("building", "window", "arch", "furnishing")
+            ):
+                styles = {**materials.ARCH, **styles}
+                if kind in shrine.KINDS:
+                    styles["Wall"] = "boards"
+                    styles["Roof"] = "granite"
+                    styles["Tile"] = None
+                if kind in WINDOWS or kind == "window":
+                    styles["Trim"] = "granite"
+                styles.update(brief.get("materials", {}))
+                styles.update(source.get("materials", {}))
+            if features["materials"] == "flat":
+                styles.update({name: None for name in data.groups})
+            if features["materials"] == "paint" and kind not in shrine.KINDS | WINDOWS | {
+                "window",
+                "building",
+                "arch",
+            }:
+                styles.update({name: None for name in ("Trim", "Metal", "Wall", "Frame", "Roof")})
+
+            merged = {}
+            if kind != "terrain" and brief.get("mergeStatic", True) and not source.get("independent"):
+                merged = performance.batch(data, styles, materials.ROLES)
+            blob = materials.export(data, maps, bank, styles, resolution=brief.get("textureSize", 512))
+            (assets / (key + ".glb")).write_bytes(blob)
+            catalog[key] = dict(
+                kind=kind,
+                bounds=bounds(data),
+                triangles=sum(map(len, data.groups.values())),
+                parts={g: len(t) for g, t in data.groups.items()},
+                sha256=hashlib.sha256(blob).hexdigest(),
+                finishes=data.finish_keys,
+                recipe=source,
+                merged=merged,
+            )
+        return catalog[key]["triangles"]
+
+    landscape = land.generate()
+    landscapeCost = register("Landscape", landscape, "terrain", f, settings["terrain"])
+    records.append(dict(id="Landscape", asset="Landscape", base=[0, 0, 0], yaw=0, scale=1))
+    count += landscapeCost
+    for j, scatter in enumerate(brief.get("scatter", [])):
+        x0, z0, x1, z1 = scatter["bounds"]
+        for i in range(scatter["count"]):
+            kind = rng.choice(scatter["kinds"])
+            specs.append(
+                dict(
+                    id=f"grove{j}_{i}",
+                    x=rng.uniform(x0, x1),
+                    z=rng.uniform(z0, z1),
+                    seed=i % scatter.get("variants", 3) + brief.get("seed", 7),
+                    kind=kind,
+                    yaw=rng.uniform(0, 360),
+                    scale=rng.uniform(*scatter.get("scales", [0.82, 1.2])),
+                    scatter=j,
+                    repair=True,
+                    zone=scatter.get("zone", ""),
+                    **scatter.get("options", {}),
+                )
+            )
+    prior = []
+    for o in sorted(
+        specs, key=lambda v: (not v.get("protected", False) and v.get("repair", False), "scatter" in v)
+    ):
+        objid = ident(o["id"])
+        if objid in used:
+            raise ValueError("duplicate instance " + objid)
+        used.add(objid)
+        kind = o["kind"]
+        if quality != "auto" and "scatter" in o and kind in ("tuft", "meadow"):
+            o.update(scale=1, yaw=0)
+        if quality in visual_quality.FLAT and kind in ("tuft", "meadow"):
+            log.append([objid, "grass replaced by green ground"])
+            continue
+        if (
+            f["mood"] == "evil"
+            and kind in ("sakura", "orchard")
+            and not o.get("protected")
+            and o.get("seasonal", True)
+        ):
+            kind = o["kind"] = "dead"
+        if kind == "custom":
+            path = Path(o["model"])
+            meta = clearance.load(path.with_suffix(".json"))
+            blob = path.read_bytes()
+            check = performance.glb(path)
+            if check["placedTriangles"] != meta["triangles"]:
+                raise ValueError("refresh the custom model and metadata together")
+            digest = hashlib.sha256(blob).hexdigest()
+            key = "custom_" + digest[:14]
+            if key not in catalog:
+                (assets / (key + ".glb")).write_bytes(blob)
+                catalog[key] = dict(
+                    kind=kind,
+                    bounds=[meta["min"], meta["max"]],
+                    triangles=meta["triangles"],
+                    parts=meta["batches"],
+                    sha256=digest,
+                    recipe=dict(model=path.name),
+                    motions=meta.get("motions", {}),
+                )
+            size = clearance.positive(o["scale"])
+            y = o.get("y", land.floor(o["x"], o["z"]))
+            records.append(
+                dict(id=objid, asset=key, base=[o["x"], y, o["z"]], yaw=o["yaw"], scale=size, custom=True)
+            )
+            count += meta["triangles"]
+            proxies = o.get("colliders", meta.get("colliders"))
+            if proxies is None:
+                lo, hi = meta.get("motionBounds", [meta["min"], meta["max"]])
+                proxies = [
+                    dict(
+                        base=[(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2],
+                        size=[b - a for a, b in zip(lo, hi)],
+                    )
+                ]
+            if not proxies:
+                raise ValueError("declare a non-solid visual box to opt out of collision")
+            for idx, box in enumerate(proxies):
+                u, v, w = box["base"]
+                x, z = transform(o["x"], o["z"], o["yaw"], u * size, w * size)
+                proxy_box = dict(
+                    id=objid + "_" + str(idx),
+                    group=objid,
+                    base=[x, y + v * size, z],
+                    size=[n * size for n in box["size"]],
+                    yaw=o["yaw"] + box.get("yaw", 0),
+                    solid=box.get("solid", True),
+                    triangles=meta["triangles"] if idx == 0 else 0,
+                )
+                plan["objects"].append(proxy_box)
+                prior.append(layout_check.Box.read(proxy_box))
+            if meta.get("issues"):
+                audit.append([objid, "model quality", meta["issues"]])
+            continue
+        if kind == "tree":
+            kind = o["kind"] = "garden"
+        features = art_direction.directions(art, o, brief)
+        scale = clearance.positive(o["scale"])
+        auto = "scatter" in o
+        limits = brief["scatter"][o["scatter"]] if auto else {}
+        near = min(
+            (
+                math.hypot(c["eye"][0] - o["x"], c["eye"][2] - o["z"])
+                for c in brief.get("views", [])
+                if c.get("player", True)
+            ),
+            default=0,
+        )
+        far = o.get(
+            "far",
+            near > brief.get("lodDistance", 85)
+            and not o.get("protected")
+            or (auto and count > budget * 0.85),
+        )
+        if quality == "high" and "far" not in o and not auto and brief.get("profile") != "low_mobile":
+            far = False
+        x0, z0 = o["x"], o["z"]
+        can = (
+            o.get("repair", False)
+            and not o.get("protected")
+            and kind not in ("building", "meadow", "tuft")
+        )
+        if auto and count >= budget:
+            log.append([objid, "culled at budget"])
+            continue
+        accepted = False
+        for attempt in range(21 if can else 1):
+            if attempt and auto:
+                a, b, c, d = limits["bounds"]
+                o["x"], o["z"] = rng.uniform(a, c), rng.uniform(b, d)
+            elif attempt:
+                o["x"], o["z"] = transform(x0, z0, attempt * 137.51, 2 * math.sqrt(attempt), 0)
+            x, z = o["x"], o["z"]
+            on = land.floor(x, z)
+            if auto:
+                if land.blocked.distance(sh.Point(x, z)) < limits.get(
+                    "buffer", 1
+                ) or not land.region.contains(sh.Point(x, z)):
+                    continue
+                if "nearWater" in limits and (
+                    land.wet.is_empty or land.wet.distance(sh.Point(x, z)) > limits["nearWater"]
+                ):
+                    continue
+                if math.hypot(
+                    land.height(x + 1, z) - land.height(x, z), land.height(x, z + 1) - land.height(x, z)
+                ) > limits.get("maxSlope", 0.48):
+                    continue
+            if "y" not in o or can:
+                o["y"] = on
+            if o.get("interior") and o["interior"].get("access") != "facade":
+                o["y"] = o["y"] + 0.085
+            recipe = {
+                k: v
+                for k, v in o.items()
+                if k
+                not in (
+                    "id",
+                    "x",
+                    "y",
+                    "z",
+                    "yaw",
+                    "road",
+                    "distance",
+                    "offset",
+                    "zone",
+                    "protected",
+                    "repair",
+                    "scatter",
+                    "anchor",
+                    "faceRoad",
+                )
+            }
+            if kind in ("meadow", "tuft"):
+                recipe.update(x=x, z=z)
+            if kind not in ("arch", "building", "wall", "meadow", "tuft", *shrine.KINDS):
+                recipe.pop("scale", None)
+            recipe.update(far=far, features=features)
+            key = (
+                kind + "_" + hashlib.sha256(json.dumps(recipe, sort_keys=True).encode()).hexdigest()[:10]
+            )
+            if key not in cache:
+                cache[key] = make_piece(o, features, need, land, far)
+            kit = cache[key]
+            cost = sum(map(len, kit.groups.values()))
+            boxes = proxy(o, kit, cost, need)
+            trial = [layout_check.Box.read(v) for v in boxes]
+            if can and (
+                any(a.intersects(b) for a in trial for b in prior)
+                or any(
+                    b.solid and b.covers(p, q, need[0], need[1])
+                    for b in trial
+                    for route in plan["routes"]
+                    if route["kind"] != "sight"
+                    for p, q in zip(route["points"], route["points"][1:])
+                )
+                or any(
+                    b.covers(p, q, route.get("width", 0), route.get("height", 0))
+                    for b in trial
+                    for route in plan["routes"]
+                    if route["kind"] == "sight"
+                    for p, q in zip(route["points"], route["points"][1:])
+                )
+            ):
+                continue
+            if auto and cost + count > budget:
+                break
+            if kind not in (
+                "bridge",
+                "woodBridge",
+                "ivy",
+                "vine",
+                "flowers",
+                "meadow",
+                "tuft",
+                "petals",
+            ):
+                r = scale * min(1.6, 0.35 if kind in TREES else 0.7)
+                supports = [
+                    land.floor(x + dx, z + dz) for dx, dz in ((0, 0), (r, r), (r, -r), (-r, r), (-r, -r))
+                ]
+                if can and max(supports) - min(supports) > 0.4:
+                    continue
+                if abs(o["y"] - on) > 0.4 or max(supports) - min(supports) > 0.8:
+                    audit.append([objid, "inspect support", supports])
+            count += register(key, kit, kind, features, recipe)
+            if attempt:
+                log.append([objid, "moved", [x0, z0], [x, z]])
+            records.append(
+                dict(
+                    id=objid,
+                    base=[x, o["y"], z],
+                    yaw=o["yaw"],
+                    asset=key,
+                    scale=scale,
+                    zone=o.get("zone", ""),
+                    far=far,
+                )
+            )
+            if hasattr(kit, "indoor"):
+                import copy
+
+                p = copy.deepcopy(kit.indoor)
+                W, H, D = p["size"]
+                c = p["brief"]
+
+                def world(pt):
+                    a, b = transform(x, z, o["yaw"], (pt[0] - W / 2) * scale, pt[2] * scale)
+                    return [a, o["y"] + pt[1] * scale, b]
+
+                for portal in p["portals"]:
+                    portal["world"] = world([portal["x"], H * portal["level"], portal["z"]])
+                p["views"] = brief["views"]
+                p["referenceNotes"] = brief.get("interiorReferences", [])
+                p.update(id=objid, origin=world([0, 0, 0]), yaw=o["yaw"], scale=scale)
+                p["lights"] = [
+                    dict(t, at=world(t["at"]), power=t["power"] * scale**2) for t in p["lamps"]
+                ]
+                p["worldRoutes"] = [
+                    dict(
+                        t,
+                        id=objid + "_" + t["id"],
+                        points=[world(pt) for pt in t["points"]],
+                        length=t["length"] * scale,
+                    )
+                    for t in p.get("routes", [])
+                ]
+                p["worldSight"] = [[world(a), world(b)] for a, b in p.get("sightTests", [])]
+                for pad in p["pads"]:
+                    pad["world"] = world([pad["x"], 0, pad["z"]])
+                    pad["lookAt"] = world([pad["x"], 0, pad["z"] - 1])
+                for route in p["worldRoutes"]:
+                    route["seconds"] = route["length"] / clearance.positive(c.get("walkSpeed", 16))
+                for s in p["stations"]:
+                    n = s["asset"]
+                    seed = s.get("seed", c["seed"])
+                    item = kit.assets[(n, seed)]
+                    source = dict(
+                        asset=n,
+                        seed=seed,
+                        style=c["style"],
+                        state=c["state"],
+                        simple=c["simple"]
+                        or far
+                        or features["architecture"] == "low"
+                        or quality == "medium",
+                        materials=o.get("materials", {}),
+                        features=features,
+                    )
+                    ref = (
+                        n
+                        + "_"
+                        + hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()[:10]
+                    )
+                    sid = ident(objid + "_" + s["id"])
+                    if sid in used:
+                        raise ValueError("duplicate furniture id " + sid)
+                    used.add(sid)
+                    cost = register(ref, item, "furnishing", features, source)
+                    s.update(model=ref, triangles=cost, instance=sid)
+                    count += cost
+                    boxes[0]["triangles"] += cost
+                    records.append(
+                        dict(
+                            id=sid,
+                            asset=ref,
+                            base=world([s["x"], s["level"] * H, s["z"]]),
+                            yaw=o["yaw"] + s["yaw"],
+                            scale=scale,
+                            zone=objid + "_" + s["room"],
+                            far=far,
+                        )
+                    )
+                interiors.append(p)
+            plan["objects"].extend(boxes)
+            prior.extend(trial)
+            accepted = True
+            break
+        if not accepted:
+            if not auto and not o.get("optional", False):
+                raise ValueError("cannot relocate required object " + objid + " without collision")
+            log.append([objid, "omitted after checks"])
+    if (
+        not plan["objects"]
+        and quality != "auto"
+        and (
+            any(row[1] == "grass replaced by green ground" for row in log)
+            or any(o["kind"] in ("meadow", "tuft") for o in specs)
+        )
+    ):
+        lo, hi = bounds(landscape)
+        plan["objects"].append(
+            dict(
+                id="LandscapeSurface",
+                base=[(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2],
+                size=[hi[0] - lo[0], max(0.001, hi[1] - lo[1]), hi[2] - lo[2]],
+                solid=False,
+                visible=False,
+                triangles=landscapeCost,
+            )
+        )
+    if not plan["objects"]:
+        raise ValueError("provide at least one physical landmark")
+    # Allocate non-obstacle triangles to the cost report without blocking sight or walking.
+    report = layout_check.check(plan)
+    if interiors:
+        write(out / "interior-plan.json", dict(version=1, buildings=interiors))
+        report["interiors"] = [
+            dict(
+                id=p["id"],
+                rooms=len(p["rooms"]),
+                stations=len(p["stations"]),
+                routes=len(p["worldRoutes"]),
+                sight=len(p["worldSight"]),
+                roster=[r["id"] for r in profiles["characters"]],
+            )
+            for p in interiors
+        ]
+        report["indoorOnly"] = brief.get("indoorOnly", False)
+    report["placedTriangles"] = count
+    report["uniqueTriangles"] = sum(r["triangles"] for r in catalog.values())
+    report["repairs"] = log
+    report["supportWarnings"] = audit
+    if count > budget and report["knownTriangles"] <= budget:
+        report["issues"].append(["over_budget", count, budget])
+    report["clearance"]["floorCoverage"] = "route check pending"
+    lighting = {
+        "bright": [2.8, 50, 32],
+        "soft": [2.1, 36, 42],
+        "dusk": [1.6, 16, 100],
+        "warm": [2.4, 23, 55],
+        "natural": [3.1, 42, 45],
+    }[f["light"]]
+    look = dict(
+        sun=lighting[0], altitude=lighting[1], azimuth=lighting[2], sky=[0.61, 0.76, 0.96], ambient=0.79
+    )
+    if f["mood"] == "evil":
+        look.update(
+            sky=[0.015, 0.033, 0.073],
+            ambient=0.28,
+            sun=0.74,
+            sunColor=[0.36, 0.65, 1],
+            altitude=16,
+            exposure=0.25,
+            lampPower=390,
+        )
+    elif f["mood"] == "twilight":
+        look.update(
+            sky=[0.13, 0.17, 0.34],
+            ambient=0.61,
+            sun=1.46,
+            sunColor=[1, 0.57, 0.4],
+            altitude=17,
+            lampPower=310,
+        )
+    look.update(brief.get("lighting", {}))
+    if interiors:
+        look["localLights"] = look.get("localLights", []) + [v for p in interiors for v in p["lights"]]
+        lights = performance.profile(brief.get("profile", "desktop"))["lights"]
+        look["localLights"] = look["localLights"][:lights]
+    sky.settings(visual_quality.sky_options(brief, art, look), art, look)
+    sky.export(look, maps)
+    bindings = {
+        row["id"] + "__" + name: tile
+        for row in records
+        for name, tile in catalog[row["asset"]].get("finishes", {}).items()
+    }
+    write(
+        out / "surfaces.json",
+        dict(
+            nodes=bindings,
+            maps={
+                tile: {
+                    k: f"materials/{tile}_{k}.png" for k in ("color", "normal", "roughness", "metalness")
+                }
+                for tile in sorted(set(bindings.values()))
+            },
+        ),
+    )
+    scene = dict(
+        surfaces=bindings,
+        art=art,
+        profile=brief.get("profile", "desktop"),
+        limits=performance.profile(brief.get("profile", "desktop")),
+        catalog=catalog,
+        instances=records,
+        views=brief["views"],
+        lighting=look,
+        water=brief.get("water", []),
+        weather=brief.get("weather", "clear"),
+        routes=plan["routes"],
+        profiles=profiles,
+    )
+    if interiors:
+        scene["interiors"] = [
+            dict(
+                id=p["id"],
+                routes=p["worldRoutes"],
+                sight=p["worldSight"],
+                pads=p["pads"],
+                portals=p["portals"],
+                brief=p["brief"],
+            )
+            for p in interiors
+        ]
+    write(out / "manifest.json", scene)
+    write(out / "plan.json", plan)
+    write(out / "report.json", report)
+    write(out / "blueprint.json", brief)
+    (out / "World.glb").write_bytes(materials.combine(assets, records))
+    return scene, report, land
