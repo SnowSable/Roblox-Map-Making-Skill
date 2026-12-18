@@ -1,0 +1,9 @@
+{
+ "concept":"Warm sunset with low rolling mist at the edge of an open field",
+ "style":"realistic","textureSize":512,
+ "terrain":{"size":[180,156],"relief":0.25,"segments":44},
+ "clouds":{"preset":"sunset","banks":[{"center":[0,3.4,-10],"size":[98,16,19],"density":0.92},{"center":[-3,1.2,-3],"size":[89,7,13],"density":0.56}]},
+ "lighting":{"altitude":13,"azimuth":166,"sun":6.5,"softness":5,"ambient":1.52},
+ "instances":[{"id":"Oak","kind":"garden","x":-24,"z":11,"height":16},{"id":"Reeds","kind":"meadow","x":1,"z":70,"width":15,"depth":7}],
+ "views":[{"id":"Bank","eye":[29,4.5,15],"target":[-5,5,-2],"fov":72},{"id":"Sunset","eye":[-8,4.5,40],"target":[-2,22,-12],"fov":91}]
+}

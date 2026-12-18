@@ -1,0 +1,21 @@
+{
+ "concept":"Realistic limestone town with a curved asphalt highway and wind-stretched cloud deck",
+ "style":"realistic","textureSize":512,"seed":31,
+ "terrain":{"size":[128,172],"hills":[[-53,-77,12,19],[55,-74,16,13]],"relief":0,"segments":36},
+ "roads":[{"type":"highway","width":26,"repairs":true,"studs":true,"lanes":3,"oneWay":true,"pavement":5,"points":[[-6,-86],[-5,-54],[1,-21],[1,20],[-7,54],[-25,86]]}],
+ "clouds":"wind",
+ "lighting":{"altitude":29,"azimuth":-53,"sun":4.1,"ambient":1.54,"softness":3.5},
+ "instances":[
+ {"id":"House","kind":"building","style":"town","roof":"gable","x":19.7,"z":1,"yaw":90,"depth":17,"accent":[66,102,64],"masonry":"limestone"},
+ {"id":"Shop","kind":"building","style":"shop","roof":"hip","x":19.7,"z":-29,"yaw":90,"masonry":"brick","depth":18},
+ {"id":"Maple","kind":"garden","x":-41,"z":17,"height":24},
+ {"id":"Birch","kind":"woodland","x":-42,"z":-18,"height":29},
+ {"id":"Red","kind":"wall","x":-25,"z":0,"yaw":-90,"width":19,"height":9,"masonry":"brick","wall":[200,106,78],"mortar":[177,163,154]},
+ {"id":"Concrete","kind":"wall","x":-24,"z":-31,"yaw":-90,"width":16,"height":11,"masonry":"block"},
+ {"id":"Tile","kind":"wall","x":-25,"z":29,"yaw":-90,"width":13,"height":9,"masonry":"tile","wear":1}],
+ "views":[
+ {"id":"Street","eye":[10,5,19],"target":[21,9,-1],"fov":70},
+ {"id":"Masonry","eye":[-21,4.3,6],"target":[-25,4,1],"fov":64},
+ {"id":"Highway","eye":[-4,12,40],"target":[1,1,-17],"fov":65},
+ {"id":"Deck","eye":[2,3,23],"target":[3,18,-24],"fov":91}]
+}
