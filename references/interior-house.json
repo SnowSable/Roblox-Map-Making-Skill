@@ -1,0 +1,82 @@
+{
+  "concept": "house furnished interior",
+  "indoorOnly": true,
+  "style": "realistic",
+  "profile": "desktop",
+  "textureSize": 256,
+  "terrain": {
+    "size": [
+      96,
+      150
+    ],
+    "relief": 0,
+    "segments": 16
+  },
+  "roster": {
+    "complete": false,
+    "characters": [
+      {
+        "id": "Example tall rig",
+        "height": 8,
+        "width": 4.5,
+        "depth": 4
+      }
+    ]
+  },
+  "instances": [
+    {
+      "id": "Hall",
+      "kind": "building",
+      "x": 0,
+      "z": 0,
+      "interior": {
+        "use": "house",
+        "state": "busy"
+      }
+    }
+  ],
+  "views": [
+    {
+      "id": "Home",
+      "eye": [
+        2.0,
+        5,
+        6
+      ],
+      "target": [
+        -18.0,
+        4,
+        21
+      ],
+      "fov": 80
+    },
+    {
+      "id": "Kitchen",
+      "eye": [
+        -2.0,
+        5,
+        17
+      ],
+      "target": [
+        -13.0,
+        4,
+        32
+      ],
+      "fov": 80
+    }
+  ],
+  "lighting": {
+    "sun": 2,
+    "ambient": 0.55
+  },
+  "interiorReferences": [
+    {
+      "source": "vault:World studies/Rooms/Kitchen.png",
+      "observed": "timber kitchen and chair scale",
+      "inferred": "room sizes, room program and off-camera circulation",
+      "locked": [
+        "keep gameplay lanes clear"
+      ]
+    }
+  ]
+}

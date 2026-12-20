@@ -1,0 +1,272 @@
+{
+  "quality": "auto",
+  "concept": "Stylized waterfront with rocky cascade and lanterns",
+  "style": "stylized",
+  "textureSize": 256,
+  "profile": "mobile",
+  "terrain": {
+    "size": [
+      110,
+      110
+    ],
+    "segments": 64,
+    "relief": 0.12,
+    "roadLevel": 0,
+    "ridges": [
+      [
+        -34,
+        48,
+        22,
+        9,
+        8,
+        4
+      ],
+      [
+        25,
+        37,
+        31,
+        15,
+        14,
+        8
+      ]
+    ],
+    "gullies": [
+      [
+        -34,
+        33,
+        7,
+        2
+      ]
+    ]
+  },
+  "clouds": false,
+  "water": [
+    {
+      "center": [
+        22,
+        17
+      ],
+      "radius": 12,
+      "level": 0,
+      "flow": [
+        0,
+        1
+      ],
+      "depth": 4
+    }
+  ],
+  "views": [
+    {
+      "id": "Cascade",
+      "eye": [
+        28,
+        6.8,
+        -10
+      ],
+      "target": [
+        22,
+        5.8,
+        22
+      ],
+      "fov": 58,
+      "aspect": 1.8
+    },
+    {
+      "id": "Shelter",
+      "eye": [
+        -25,
+        5,
+        -43
+      ],
+      "target": [
+        -24,
+        5,
+        -17
+      ],
+      "fov": 62,
+      "aspect": 1.8
+    }
+  ],
+  "roster": {
+    "complete": true,
+    "characters": [
+      {
+        "id": "Demo",
+        "width": 3.5,
+        "height": 7.5
+      }
+    ]
+  },
+  "roads": [
+    {
+      "type": "street",
+      "width": 11,
+      "pavement": 4,
+      "points": [
+        [
+          0,
+          -55
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          55
+        ]
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "Flank",
+      "kind": "walk",
+      "points": [
+        [
+          -5,
+          -39
+        ],
+        [
+          -9,
+          -10
+        ],
+        [
+          -9,
+          25
+        ],
+        [
+          -4,
+          39
+        ]
+      ]
+    }
+  ],
+  "balance": {
+    "threats": [
+      [
+        14,
+        6,
+        10
+      ],
+      [
+        -21,
+        8,
+        -34
+      ]
+    ],
+    "objective": [
+      0,
+      4,
+      40
+    ],
+    "compare": [
+      [
+        "Flank",
+        "road0"
+      ]
+    ]
+  },
+  "life": {
+    "lod": true,
+    "breeze": true,
+    "audio": [
+      {
+        "at": [
+          22,
+          1,
+          17
+        ],
+        "clip": "river",
+        "radius": 39
+      }
+    ],
+    "emitters": [
+      {
+        "kind": "firefly",
+        "at": [
+          13,
+          2,
+          10
+        ]
+      }
+    ],
+    "steps": {
+      "Grass": "grassStep",
+      "Wood": "woodStep",
+      "Concrete": "stoneStep"
+    }
+  },
+  "instances": [
+    {
+      "kind": "waterfall",
+      "id": "Part1",
+      "x": 22,
+      "z": 24.5,
+      "y": 0,
+      "mounted": true,
+      "height": 13
+    },
+    {
+      "kind": "bank",
+      "id": "Part2",
+      "x": 22,
+      "z": 6,
+      "y": 0,
+      "mounted": true
+    },
+    {
+      "kind": "shelter",
+      "id": "Part3",
+      "x": -21,
+      "z": -17.2
+    },
+    {
+      "kind": "streetGraphic",
+      "id": "Part4",
+      "x": -30.4,
+      "z": -20,
+      "text": "RIVER WALK",
+      "post": true,
+      "mountHeight": 6
+    },
+    {
+      "kind": "signal",
+      "id": "Part5",
+      "x": -12,
+      "z": -26
+    },
+    {
+      "kind": "dressing",
+      "id": "Part6",
+      "x": -24,
+      "z": 5,
+      "use": "market"
+    },
+    {
+      "kind": "garden",
+      "id": "Part7",
+      "x": 40,
+      "z": 5,
+      "height": 20
+    },
+    {
+      "kind": "pine",
+      "id": "Part8",
+      "x": -32,
+      "z": 21,
+      "height": 17
+    },
+    {
+      "kind": "streetLamp",
+      "id": "Part9",
+      "x": -14,
+      "z": 15
+    }
+  ],
+  "boundary": {
+    "scene": "forest",
+    "radius": 91,
+    "riseScale": 0.59
+  }
+}

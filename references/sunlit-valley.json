@@ -1,0 +1,353 @@
+{
+  "concept": "Late afternoon sun over a timber hill village with limestone and warm lit window glass",
+  "quality": "high",
+  "profile": "desktop",
+  "style": "stylized",
+  "textureSize": 256,
+  "seed": 91,
+  "terrain": {
+    "size": [
+      148,
+      160
+    ],
+    "segments": 35,
+    "relief": 0,
+    "roadLevel": 0,
+    "ridges": [
+      [
+        -49,
+        -75,
+        30,
+        16,
+        9,
+        10
+      ],
+      [
+        50,
+        -75,
+        35,
+        16,
+        14,
+        -12
+      ]
+    ]
+  },
+  "patina": 0.21,
+  "lighting": {
+    "preset": "sunlitValley",
+    "altitude": 11,
+    "azimuth": 178
+  },
+  "clouds": {
+    "preset": "fair",
+    "cover": 0.44,
+    "density": 0.39
+  },
+  "roads": [
+    {
+      "type": "street",
+      "width": 13,
+      "pavement": 4,
+      "points": [
+        [
+          0,
+          -80
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          80
+        ]
+      ],
+      "dashes": false,
+      "lanes": 1
+    }
+  ],
+  "instances": [
+    {
+      "id": "House0B",
+      "kind": "building",
+      "style": "town",
+      "roof": "gable",
+      "x": -17,
+      "z": 23,
+      "yaw": -90,
+      "bays": 3,
+      "depth": 16,
+      "floors": 1,
+      "facadeOnly": true,
+      "night": true,
+      "seed": 17,
+      "covering": "slate",
+      "roofDetails": [
+        "chimney",
+        "gutter"
+      ],
+      "masonry": "limestone",
+      "roofColor": [
+        122,
+        73,
+        46
+      ],
+      "accent": [
+        81,
+        52,
+        34
+      ]
+    },
+    {
+      "id": "House0A",
+      "kind": "building",
+      "style": "town",
+      "roof": "gable",
+      "x": 17,
+      "z": 27,
+      "yaw": 90,
+      "bays": 3,
+      "depth": 16,
+      "floors": 1,
+      "facadeOnly": true,
+      "night": true,
+      "seed": 17,
+      "covering": "slate",
+      "roofDetails": [
+        "chimney",
+        "gutter"
+      ],
+      "masonry": "limestone",
+      "roofColor": [
+        122,
+        73,
+        46
+      ],
+      "accent": [
+        81,
+        52,
+        34
+      ]
+    },
+    {
+      "id": "House1B",
+      "kind": "building",
+      "style": "town",
+      "roof": "gable",
+      "x": -20,
+      "z": -8,
+      "yaw": -90,
+      "bays": 3,
+      "depth": 16,
+      "floors": 1,
+      "facadeOnly": true,
+      "night": true,
+      "seed": 18,
+      "covering": "slate",
+      "roofDetails": [
+        "chimney",
+        "gutter"
+      ],
+      "masonry": "limestone",
+      "roofColor": [
+        130,
+        82,
+        50
+      ],
+      "accent": [
+        81,
+        52,
+        34
+      ]
+    },
+    {
+      "id": "House1A",
+      "kind": "building",
+      "style": "town",
+      "roof": "gable",
+      "x": 20,
+      "z": -4,
+      "yaw": 90,
+      "bays": 3,
+      "depth": 16,
+      "floors": 1,
+      "facadeOnly": true,
+      "night": true,
+      "seed": 18,
+      "covering": "slate",
+      "roofDetails": [
+        "chimney",
+        "gutter"
+      ],
+      "masonry": "limestone",
+      "roofColor": [
+        130,
+        82,
+        50
+      ],
+      "accent": [
+        81,
+        52,
+        34
+      ]
+    },
+    {
+      "id": "House2B",
+      "kind": "building",
+      "style": "town",
+      "roof": "gable",
+      "x": -23,
+      "z": -39,
+      "yaw": -90,
+      "bays": 3,
+      "depth": 16,
+      "floors": 1,
+      "facadeOnly": true,
+      "night": true,
+      "seed": 19,
+      "covering": "slate",
+      "roofDetails": [
+        "chimney",
+        "gutter"
+      ],
+      "masonry": "limestone",
+      "roofColor": [
+        138,
+        91,
+        54
+      ],
+      "accent": [
+        81,
+        52,
+        34
+      ]
+    },
+    {
+      "id": "House2A",
+      "kind": "building",
+      "style": "town",
+      "roof": "gable",
+      "x": 23,
+      "z": -35,
+      "yaw": 90,
+      "bays": 3,
+      "depth": 16,
+      "floors": 1,
+      "facadeOnly": true,
+      "night": true,
+      "seed": 19,
+      "covering": "slate",
+      "roofDetails": [
+        "chimney",
+        "gutter"
+      ],
+      "masonry": "limestone",
+      "roofColor": [
+        138,
+        91,
+        54
+      ],
+      "accent": [
+        81,
+        52,
+        34
+      ]
+    },
+    {
+      "kind": "pine",
+      "height": 15,
+      "x": -68,
+      "z": -67,
+      "id": "Tree0",
+      "seed": 0
+    },
+    {
+      "kind": "pine",
+      "height": 17,
+      "x": -50,
+      "z": -75,
+      "id": "Tree1",
+      "seed": 1
+    },
+    {
+      "kind": "pine",
+      "height": 15,
+      "x": -30,
+      "z": -67,
+      "id": "Tree2",
+      "seed": 2
+    },
+    {
+      "kind": "pine",
+      "height": 17,
+      "x": -13,
+      "z": -75,
+      "id": "Tree3",
+      "seed": 3
+    },
+    {
+      "kind": "pine",
+      "height": 15,
+      "x": 13,
+      "z": -67,
+      "id": "Tree4",
+      "seed": 4
+    },
+    {
+      "kind": "pine",
+      "height": 17,
+      "x": 31,
+      "z": -75,
+      "id": "Tree5",
+      "seed": 5
+    },
+    {
+      "kind": "pine",
+      "height": 15,
+      "x": 50,
+      "z": -67,
+      "id": "Tree6",
+      "seed": 6
+    },
+    {
+      "kind": "pine",
+      "height": 17,
+      "x": 69,
+      "z": -75,
+      "id": "Tree7",
+      "seed": 7
+    }
+  ],
+  "roster": {
+    "complete": true,
+    "characters": [
+      {
+        "id": "ExampleRig",
+        "width": 3.3,
+        "height": 7.35
+      }
+    ]
+  },
+  "views": [
+    {
+      "id": "Sun",
+      "eye": [
+        1,
+        16,
+        50
+      ],
+      "target": [
+        0,
+        17,
+        -1
+      ],
+      "fov": 66,
+      "aspect": 1.82
+    }
+  ],
+  "boundary": {
+    "scene": "mountain",
+    "radius": 134,
+    "riseScale": 0.66
+  }
+}

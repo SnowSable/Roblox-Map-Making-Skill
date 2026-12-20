@@ -1,0 +1,63 @@
+{
+  "views": [
+    {
+      "id": "Lane",
+      "eye": [
+        0,
+        5,
+        18
+      ],
+      "target": [
+        0,
+        4,
+        0
+      ],
+      "fov": 64
+    }
+  ],
+  "terrain": {
+    "size": [
+      74,
+      74
+    ],
+    "segments": 12,
+    "relief": 0
+  },
+  "style": "stylized",
+  "textureSize": 256,
+  "roster": {
+    "complete": true,
+    "characters": [
+      {
+        "id": "Tall",
+        "width": 3.4,
+        "height": 7.9
+      }
+    ]
+  },
+  "instances": [
+    {
+      "id": "Lamp",
+      "vaultRecipe": "vault:Lighting Fixtures/Japanese/sakuraPaper.json",
+      "x": -7,
+      "z": -4,
+      "y": 0
+    },
+    {
+      "id": "Shrub",
+      "vaultRecipe": "vault:Bushes/Models/boxwood_high.json",
+      "x": 5,
+      "z": 1,
+      "seed": 136
+    },
+    {
+      "id": "Frame",
+      "vaultRecipe": "vault:Windows/Depth/Architectural Frames/fanlight_fan.json",
+      "x": 10,
+      "z": -10,
+      "window": {
+        "open": 0.23
+      }
+    }
+  ]
+}

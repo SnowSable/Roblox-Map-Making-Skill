@@ -1,0 +1,16 @@
+{
+ "payload":true,"textureSize":512,
+ "materials":{"Obsidian":{"color":"232139","surface":"stone","wear":0.4},"Brass":{"color":"E6A34A","surface":"metal","wear":0.25},"Crystal":{"color":"32C7B0","metal":0.58,"roughness":0.23},"Runes":{"color":"45FFE6","glow":2}},
+ "motions":{"Star":{"pivot":[0,3.65,0],"axis":[0,1,0],"type":"spin","hz":0.12},"Orbit":{"pivot":[0,3.65,0],"axis":[0,1,0],"type":"spin","hz":-0.08}},
+ "parts":[
+ {"id":"Pedestal","shape":"lathe","material":"Obsidian","profile":[[0.38,0.5],[1.36,1.08],[1.76,1.36],[1.72,1.5],[1.54,1.71],[1,1.79]],"segments":12,"faceted":true,"bevel":0.045},
+ {"id":"Rim","shape":"torus","material":"Brass","at":[0,1.49,0],"radius":1.69,"minor":0.082,"segments":12,"faceted":true},
+ {"id":"Tip","shape":"lathe","material":"Brass","profile":[[0.07,0.19],[0.69,0.61],[0.63,0.72]],"segments":12,"faceted":true},
+ {"id":"Well","shape":"torus","material":"Runes","radius":0.97,"minor":0.047,"at":[0,1.81,0]},
+ {"id":"Shard","shape":"lathe","material":"Crystal","profile":[[0.02,2],[0.98,3.13],[0.78,4.64],[0.023,5.61]],"segments":6,"faceted":true,"smooth":false,"bevel":0.028,"group":"Star"},
+ {"id":"Belt","shape":"tube","material":"Brass","at":[0,3.16,0],"height":0.16,"radius":1.07,"inner":0.93,"segments":6,"faceted":true,"bevel":0.012,"group":"Star"},
+ {"id":"Rune","shape":"sphere","material":"Runes","at":[0,3.17,0],"radius":0.092,"segments":8,"repeat":{"count":6,"around":1.065},"group":"Star"},
+ {"id":"Orbit","shape":"torus","material":"Brass","at":[0,3.65,0],"radius":1.99,"minor":0.052,"rotate":[65,0,0],"segments":40,"group":"Orbit"},
+ {"id":"Crescent","shape":"sweep","path":[[0,0,0],[0.53,0.47,0],[0.95,1.31,0],[0.81,2.47,0],[0.44,2.98,0]],"material":"Brass","radii":[0.24,0.21,0.13,0.071,0.012],"at":[0,1.35,0],"repeat":{"count":4,"around":1.57},"segments":8},
+ {"id":"Satellite","shape":"sphere","material":"Crystal","at":[0,4.5,0],"scale":[0.16,0.29,0.16],"segments":8,"repeat":{"count":4,"around":1.92}}
+ ]}
