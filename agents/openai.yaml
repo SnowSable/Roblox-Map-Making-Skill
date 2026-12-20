@@ -1,4 +1,0 @@
-interface:
-  display_name: "KyronixStudiosMaps"
-  short_description: "Build and audit Roblox maps from concept images"
-  default_prompt: "Use $kyronixstudiosmaps to build a playable Roblox map with purpose-built interiors from my references and check its appearance, clearance and performance."
