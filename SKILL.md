@@ -2,15 +2,14 @@
 name: kyronixstudiosmaps
 description: >-
   Use KyronixStudiosMaps to build, dress, review or repair Roblox maps and Blender environments from a brief or reference.
-  Create custom 3D assets and escort payloads from concept images with editable Blender geometry, UV atlases, texture baking, motion, model optimization and lag audits.
+  Create editable 3D assets, doors, prison gates, lamps and Japanese lanterns with UVs, baking, motion and lag audits.
   Use the Desktop Map Vault for reusable assets, PBR masonry, detailed roads, sky and cloud banks.
   Recognise map prompts starting with /high, /medium, /low, /slop or /auto.
   Plan house interiors, purpose-built furnishings, taverns, spawn rooms and indoor objectives with level-aware clearance.
   Includes multi-view concept fitting, adaptive styles, complete buildings, Japanese shrines, arched windows,
-  trees, grass, water, Blender payloads and escort routes, R15 and custom playable clearance,
+  bushes, shrubs, hedges, curtains, blinds, fanlights, trees, grass, water, Blender payloads and escort routes, R15 and custom playable clearance,
   precision Blender circles, rings, cylinders and tubes,
   GLB and Roblox model generation, route and budget checks, and XML map auditing.
-  Use for hubs, towns, forests, courtyards, levels and specific environment fixes.
 ---
 
 # KyronixStudiosMaps — Roblox and Blender map builder
@@ -18,6 +17,23 @@ description: >-
 Keep the user's requested style, platform and scope. For a repair, inspect the existing scene, preserve working elements and verify the change in context. For a full map, carry the same plan, measurements and cameras through the four passes below.
 
 For a reusable starting brief, see [prompt.txt](prompt.txt). The [prompt pack](PROMPTS.md) includes courtyard and focused environment examples.
+
+## Working with Map Vault
+
+Use the paired Map Vault on every map request unless the user opts out. Run `python -B scripts/map_vault.py status` from this toolkit. Resolve mismatches before building. Read [Map Vault](references/map-vault.md) and search for the requested subjects. Inspect the best matches, including their previews and dimensions. Prefer `vaultRecipe` for editable pieces that should follow the map's style and quality. Use only appropriate assets. Adapt or author original details when matches are weak. Check `vault-use.json` at handoff. Never import a whole sample scene just because it matched a keyword.
+
+## Whole environments
+
+Use [World upgrades](references/world-upgrades.md) for multi-camera fitting, finished street and terrain construction, atmosphere, scoring, runtime detail and sound. Use the vault Visual library and World studies. For explicitly requested golden sunlight select lighting.preset goldenStreet for low, directional street light or sunlitValley for a bright mountain scene. High alone never activates a solar preset. Review the sun from the main view and a reverse view. Follow the existing quality and device budgets. Inspect new inspection.json, route heatmaps and visual comparisons. Require live Studio evidence for gameplay and device claims. Where a separate skill folder is absent, use the vault's bundled Assets/Toolkit.
+
+## Entrances and lighting
+
+For doors, gates, lanterns, prison blocks and lamps, use [Doors and lighting](references/doors-lighting.md) and the matching Map Vault collection. Choose construction, hardware and mounting from the brief. Keep leaves separate from static frames. Check hinge arcs, sliding pockets and the largest playable rig. For Japanese settings choose ribbed paper, blossom motifs, festival rows, andon screens or roofed garden lights to suit the references. Inspect legibility, support, lighting cost and both day and night views.
+
+## Vegetation and window depth
+
+For bushes, clipped hedges and topiary, follow [Bushes](references/bushes.md). Use species-specific foliage and real path gaps. Check the silhouette, ground contact, door clearance and overdraw.
+For windows, read [Window depth](references/window-depth.md). Match the reference's divisions. On an arched building opening set `window.shape` to `arch`. Build concentric curved trim, terminate the lower grid at the spring line and fit a fan, sunburst, plain or grid upper pane. Put blinds or fabric below it. Back the entire arch only on sealed facades. Check the crown head-on and from an angle for sky leaks and floating bars against the vault's Fanlights and Arch detail renders. Keep gameplay interiors clear.
 
 ## Map quality
 
@@ -69,6 +85,8 @@ Identify the playable loop, spawn facing, destinations, camera height and nonneg
 ## 2. Architecture and landmark
 
 Use a distinctive silhouette to orient the player. For a showcase plaza, try a hero 1.5–2.2 times the surrounding roof height. Develop a recognizable base, middle and crown, then check from spawn and from a side street. For other layouts use local landmarks where the route turns. For round forms, use the Blender generator with equal transverse radii, adaptive segment count and smooth side walls. Keep caps planar and cut actual holes in surrounding geometry.
+
+On timber gables, seat the centre post against the ridge and cut both corners of every side post and rail end to the actual sloping trim. Use the roof geometry for both gable faces. Check the ridge, outside posts and rail ends head-on and obliquely for daylight gaps or protruding wood. Keep simplified roofs free of unnecessary framing.
 
 Build one representative frontage at full scale. Make real openings, recessed panes, sills, lintels, jambs, corner returns and eaves. Include usable floors, reveals and interior sightlines where accessible. Adapt the kit's `shop`, `town` or `shoji` bay, or construct a custom arch from the guide. Inspect the back and side before repeating it. Reuse modules across the street while changing bay rhythm, end treatment, awnings and roof massing. Keep sign text editable.
 

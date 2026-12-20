@@ -15,3 +15,11 @@ Build the architecture, terrain, water, foliage and props around the playable la
 Audit performance for the target devices. Use Automatic render fidelity where supported and Box collision for confirmed scenery players never touch. Disable shadows on invisible and tiny parts. Merge compatible pieces that always move together while preserving interactions, collision shapes and independent motion.
 
 Compare renders from the reference cameras and player viewpoints. Fix visible mismatches and gameplay blockers, then repeat the checks. Deliver the editable source, game exports, preview images and a short audit covering measured results, estimated costs and any remaining Studio tests.
+
+Where landscaping is present, choose shrub species, hedge runs, trimmed shapes and openings to match my references. For windows choose a matching frame, glazing, blinds or fabric and a believable room behind it. For arches align the transom at the spring line, fit the upper divisions to the curve and verify the full opening from an angle. Preserve the real interior when playable. Use references/bushes.md and references/window-depth.md.
+
+For doorways, gates, lamps or lanterns, follow references/doors-lighting.md and the Doors and lighting note in Map Vault. Match hardware, glazing, relief, wear and swing or slide space to each use. Match Japanese fixtures to the reference, including paper color, cherry blossoms, approved vertical lettering, screens and roof shape. Check mounts, day and night lighting, player clearance, moving collisions and budget.
+
+Use references/world-upgrades.md and the visual library when building complete environments. Only apply goldenStreet or sunlitValley when I request that sunlight or choose a lighting reference showing it. Inspect material transitions, roof details, believable story props, ambience, map boundaries, gameplay heatmaps, route timings and camera visibility. Deliver matched views and report measured Studio results separately from Blender and offline checks.
+
+Use the paired Map Vault. Check status, search the subject, inspect the closest relevant examples and use verified vaultRecipe instances for adaptable details. Follow references/map-vault.md. Preserve the requested style and gameplay. Include vault-use.json with the build.

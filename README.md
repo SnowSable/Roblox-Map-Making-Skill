@@ -1,5 +1,44 @@
 # KyronixStudiosMaps
 
+## Paired skill and vault
+
+Keep the complete **Map Vault** together. The embedded skill runs from `Assets/Toolkit` after `python Install.py`. A matching standalone toolkit can also sit beside Map Vault. Use the [pairing and search guide](references/map-vault.md) for overrides and diagnostics.
+
+```powershell
+python -B scripts/map_vault.py status
+python -B scripts/map_vault.py find "japanese lantern" --type recipe
+python -B scripts/world.py "vault:Toolkit/references/vault-example.json" ../PairTest --quality medium
+python -B scripts/map_vault.py verify ../PairTest/vault-use.json
+```
+
+Use a fresh output folder outside the vault. The tiny [vault example](references/vault-example.json) exercises an editable lantern, shrub and window across the quality modes. It is a component test. Attach lamps and windows to suitable structures in final maps.
+
+## Portable vault and world studies
+
+Open **Map Vault / Getting started** for the bundled installation. Use [World upgrades](references/world-upgrades.md) for environmental dressing, road modules, roofs, weathering, image matching, runtime ambience and game balance.
+
+> /high Build an old shopping lane with golden sunlight along the cobblestones, warm reflections and cool shaded façades.
+
+> /high Make a timber village in soft golden mountain sunlight with hazy ridges behind the roofs.
+
+Use [goldenStreet](references/golden-street.json) or [sunlitValley](references/sunlit-valley.json) only when desired. Try [Waterfront](references/waterfront.json) across all five modes for a smaller demonstration. Visual search indexes reusable GLBs by colour and shape. The vault includes sound sources. Project-specific Roblox uploads remain separate.
+
+## Doors, gates and lamps
+
+> /high Build a cottage entrance with pale oak boards, a diamond window, a dark knob and matching warm wall lanterns.
+
+> /high Build a prison wing with numbered sliding cells, a vented service door, a barred corridor gate and guarded ceiling lights. Leave the pockets clear.
+
+> /high Light a Kyoto tea house with a blossom chōchin, red festival lanterns beneath the eaves, an andon by the shoji and a pagoda lamp in the garden.
+
+See [Doors and lighting](references/doors-lighting.md) for design names, fitted entrances, optional controls, Japanese lettering and light budgets. Open **Doors and lighting** in Desktop/Map Vault for 98 models, rendered examples, material maps and five-mode comparisons. The standard quality shortcuts apply. Standalone Blender files include motion studies for moving doors. Rebuild recipes in a world to generate the Studio data.
+
+## Bushes and windows
+
+> /high Build a brick café with fan-shaped arched windows, half-drawn linen curtains and a warm display. Curve a clipped boxwood hedge around the courtyard and leave the gate clear.
+
+Use the [bush guide](references/bushes.md) and [window guide](references/window-depth.md) for species, window treatments and examples. In Map Vault open **Vegetation and window depth** for the Blender models, references, five quality previews and costs. For a fresh study pack, run `python scripts/depth_library.py studies` and then `blender --background --factory-startup --python scripts/depth_preview.py -- studies` in the same directory. The first command needs a new output folder.
+
 ## Choose a map quality mode
 
 Start your map request with one shortcut. For example, attach your reference images and write

@@ -75,3 +75,27 @@ Start any of these briefs with `Use $kyronixstudiosmaps`.
 ## Surface and sky studies
 
 Use the Desktop Map Vault and review the original examples. Build a street with limestone returns, worn brick, asphalt and a wind-stretched sky, or a sunset field with low rolling clouds. Compare material scale, wear and visibility at player height. Follow the surface guide and the vault guide in the package references folder. Use the included street-relief.json, worn-tile.json and cloud-bank.json as starting points.
+
+## Garden street
+
+> /high Build a bakery and office around a courtyard. Give the bakery a round-headed fanlight, café curtains and a warm display. Fit tilted Venetian blinds in the office. Add junipers, boxwood spheres and a curved hedge with an eight-stud entrance. Check the window crowns and the entrance at player height.
+
+## Entrances and light fixtures
+
+> /high Build a cottage entrance with pale oak boards, a diamond window, a dark knob and matching warm wall lanterns.
+
+> /high Build a prison wing with numbered sliding cells, a vented service door, a barred corridor gate and guarded ceiling lights. Leave the pockets clear.
+
+> /high Light a Kyoto tea house with a blossom chōchin, red festival lanterns beneath the eaves, an andon by the shoji and a pagoda lamp in the garden.
+
+Read [Doors and lighting](references/doors-lighting.md). Match the reference hardware, motion, fixtures and exposure. Test the open and closed routes.
+
+## Whole environments
+
+> /high Create a river town in low golden sunlight. Use a real waterfall, banks, shingled roofs, gutters, a sheltered bus stop and a localised street sign. Compare two flank routes and show the sunset from player height.
+
+> /medium Create a rainy industrial bridge with a service tunnel, emergency signals and machinery ambience. Keep the neutral grey light. Match all three references.
+
+> /low Create a simple port with clean flat walls and rounded trees. Keep the roads, building openings and skyline readable.
+
+See [world upgrades](references/world-upgrades.md).
