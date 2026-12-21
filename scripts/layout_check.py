@@ -114,7 +114,7 @@ class Box:
 
 
 def check(plan):
-    check_keys(plan, ["objects"], ["routes", "triangleBudget", "supportTolerance", "roster"])
+    check_keys(plan, ["objects"], ["routes", "triangleBudget", "supportTolerance", "roster", "void"])
     tolerance = number(plan.get("supportTolerance", 0.25))
     if tolerance < 0 or not plan["objects"]:
         raise ValueError("provide objects and a nonnegative supportTolerance")
@@ -218,3 +218,4 @@ if __name__ == "__main__":
         parser.error(str(e))
     print(json.dumps(report, indent=2))
     raise SystemExit(int(bool(report["issues"])))
+

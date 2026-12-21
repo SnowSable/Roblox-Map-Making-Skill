@@ -43,13 +43,26 @@ scene.cycles.transparent_max_bounces = 36
 scene.cycles.max_bounces = 4
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
-scene.view_settings.view_transform = "Standard" if manifest["art"]["features"].get("quality")=="slop" else "AgX"
+scene.view_settings.view_transform = "Standard" if manifest["art"]["features"].get("quality") in ("slop","studslop") else "AgX"
 sky = manifest["lighting"]
 scene.view_settings.exposure = sky.get("exposure", 0)
 scene.world.use_nodes = True
 bg = scene.world.node_tree.nodes.get("Background")
 bg.inputs[0].default_value = (*sky["sky"], 1)
 bg.inputs[1].default_value = sky["ambient"]
+if sky.get("galaxy"):
+    tree=scene.world.node_tree
+    tex=tree.nodes.new("ShaderNodeTexEnvironment")
+    tex.image=bpy.data.images.load(str(root/"Galaxy"/"Panorama.png"))
+    sky_bg=tree.nodes.new("ShaderNodeBackground")
+    sky_bg.inputs[1].default_value=1.42
+    mix=tree.nodes.new("ShaderNodeMixShader")
+    rays=tree.nodes.new("ShaderNodeLightPath")
+    tree.links.new(tex.outputs[0],sky_bg.inputs[0])
+    tree.links.new(rays.outputs["Is Camera Ray"],mix.inputs[0])
+    tree.links.new(bg.outputs[0],mix.inputs[1])
+    tree.links.new(sky_bg.outputs[0],mix.inputs[2])
+    tree.links.new(mix.outputs[0],tree.nodes.get("World Output").inputs["Surface"])
 if sky.get("clouds"):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import cloud_nodes
@@ -76,6 +89,8 @@ for material in bpy.data.materials:
     if not material.node_tree:
         continue
     shader = material.node_tree.nodes.get("Principled BSDF")
+    if shader and sky.get("galaxy") and any(tag in material.name for tag in ("Pulse","StarFalls","OrbSun")):
+        shader.inputs["Emission Strength"].default_value=3.1
     if shader and material.name.startswith("Glow"):
         shader.inputs["Emission Color"].default_value = (
             (1, 0.085, 0.022, 1) if manifest["art"]["features"]["mood"] == "evil" else (1, 0.44, 0.125, 1)

@@ -144,7 +144,10 @@ def navigation(report, plan, ground, brief):
             and math.dist(a, b) * math.dist(b, c) * math.dist(c, a) / (2 * cross) < curve["minimumRadius"]
         ):
             report["issues"].append(["turn", curve["id"]])
-    for s in cfg.get("spawns", []):
+    spawns=list(cfg.get("spawns", []))
+    if plan.get("void"):
+        spawns.append(dict(base=plan["void"]["spawn"],id="GalaxySpawn"))
+    for s in spawns:
         p = s["base"]
         level = support(*p[::2])
         if (

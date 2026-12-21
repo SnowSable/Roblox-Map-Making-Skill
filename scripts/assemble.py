@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 import art_direction
-import visual_quality
+import visual_quality, stud_world, rock_forms
 import interior_plan, interior_build
 import botanical, shrubs
 import clearance
@@ -19,6 +19,7 @@ import layout_check
 import materials, masonry, pavement, sky
 import performance
 import pieces
+import galaxy, galaxy_geo
 import shapely as sh
 import shrine
 import windows
@@ -71,7 +72,25 @@ def make_piece(o, features, need, land, far):
     seed = o.get("seed", 7)
     size = o.get("height", 24)
     quality = features.get("quality", "auto")
+    is_stud = quality in visual_quality.STUD_MODES
+    quality = visual_quality.base(quality)
     flat = quality in visual_quality.FLAT
+    if kind=="cosmic":
+        level=min(o.get("_cosmicLevel",3),{"high":3,"medium":2,"low":1,"auto":2,"slop":1}[quality])
+        return galaxy_geo.mesh(o, min(level,2) if far else level, is_stud)
+    if kind in rock_forms.KINDS and not (is_stud and kind=="cliff"):
+        return rock_forms.mesh(o,quality,is_stud,far)
+    if is_stud:
+        if kind in TREES:
+            return stud_world.tree(kind,size,seed,far,quality)
+        if kind in stud_world.PROPS | {"bush","shrub","topiary"}:
+            return stud_world.prop(o,"low" if far else quality)
+        if kind=="hedge":
+            o = dict(o, _tier="slop" if quality=="slop" else "low")
+        if kind=="building":
+            o = dict(o, _studTier=quality)
+    elif kind in ("studDock","studBlocks","studLamp","studIsland","studSign","fence"):
+        return stud_world.prop(o,quality)
     if kind in environment.KINDS:return environment.mesh(o,o["_tier"])
     if kind in doors.KINDS:return doors.make(o,o.get("_tier","high"))
     if kind in lamps.KINDS:return lamps.make(o,o.get("_tier","high"))
@@ -183,7 +202,29 @@ def proxy(o, k, cost, need):
         )
 
     lo, hi = bounds(k)
-    if kind in environment.KINDS:
+    if kind=="cosmic":
+        if o["design"]=="gateway":
+            for side in (-1,1):
+                r=o.get("radius",4)
+                box("pillar"+str(side),side*r,0,0,.44*r,r*2,.44*r,True)
+            box("lintel",0,1.82*r,0,r*2.6,.33*r,.38*r,True)
+        else:
+            box("bounds",(hi[0]+lo[0])/2,lo[1],(hi[2]+lo[2])/2,*[v-u for u,v in zip(lo,hi)],o.get("solid",False))
+    elif hasattr(k,"shelves"):
+        for index,shelf in enumerate(k.shelves):
+            box("shelf"+str(index),*shelf,o.get("solid",True))
+    elif kind=="studDock":
+        box("deck",0,-.5,0,7,.5,10)
+        for x in (-3,3):
+            for z in (-4,0,4):
+                box("post"+str(x+3)+str(z+4),x,-2,z,.8,3.5,.8)
+    elif kind in ("studSign","studLamp"):
+        box("post",0,0,0,1,hi[1],1)
+        box("head",0,6 if kind=="studSign" else 8,0,hi[0]-lo[0],hi[1]-(6 if kind=="studSign" else 8),hi[2]-lo[2])
+    elif kind=="studBlocks":
+        for i,(_,_,p,d,_) in enumerate(k.blocks):
+            box("block"+str(i),p[0],p[1]-d[1]/2,p[2],*d,o.get("solid",True))
+    elif kind in environment.KINDS:
         for i,row in enumerate(k.fixed):box("support"+str(i),*row)
         if kind=="backdrop":
             r=o.get("radius",116)
@@ -359,7 +400,8 @@ def proxy(o, k, cost, need):
 
 
 def build(brief, out):
-    brief = visual_quality.resolve_brief(brief)
+    import zone_course
+    brief = zone_course.prepare(galaxy.prepare(visual_quality.resolve_brief(brief)))
     out.mkdir(parents=True, exist_ok=False)
     assets = out / "library"
     assets.mkdir()
@@ -367,7 +409,11 @@ def build(brief, out):
     maps.mkdir()
     art = art_direction.infer(brief)
     f = art["features"]
-    quality = f.get("quality", "auto")
+    mode = f.get("quality", "auto")
+    stud = mode in visual_quality.STUD_MODES
+    quality = visual_quality.base(mode)
+    if stud:
+        f["studSpacing"] = float(brief.get("studSpacing",1.0))
     f["mood"] = brief.get(
         "mood",
         "evil"
@@ -378,7 +424,16 @@ def build(brief, out):
     profiles = clearance.profiles(roster)
     need = (max(4.5, profiles["minWidth"]), max(8, profiles["minHeight"]))
     specs = [dict(o) for o in brief.get("instances", [])] + direction.dress(brief)
-    specs=entrances.expand(specs)
+    generated=galaxy.dress(brief)
+    specs=entrances.expand(specs)+generated
+    automatic_ids={i["id"] for i in generated}
+    cosmos=brief.get("galaxy") or {}
+    for item in specs:
+        if item["kind"]=="cosmic":
+            item["_cosmicLevel"]=galaxy.level(brief)
+            item["independent"]=True
+            item.setdefault("mounted",item["design"] in galaxy_geo.PLANETS or item["design"] in ("island","asteroid"))
+    
     for item in specs:
         if item["kind"]=="backdrop":item.update(mounted=True,y=item.get("y",0))
         if item["kind"] in ("building","wall","door","gate") or item["kind"] in environment.KINDS:
@@ -475,8 +530,12 @@ def build(brief, out):
             "stone": [66, 62, 73],
             **brief.get("palette", {}),
         }
-    visual_quality.roads(settings, quality)
+    if stud:
+        settings["terrain"].setdefault("relief",0)
+    visual_quality.roads(settings, mode)
     pavement.configure(settings["roads"], brief, art)
+    import canyon_floor
+    canyon_floor.configure(settings,specs,mode)
     land = Ground(settings, pads)
     land.t_roads = settings["roads"]
     plan = {
@@ -485,6 +544,7 @@ def build(brief, out):
         "roster": roster,
         "triangleBudget": brief.get("triangleBudget", 450000),
     }
+    suspended = galaxy.shelves(brief,land,plan,need) if cosmos.get("void") else None
     for route in brief.get("routes", []):
         pts = [[p[0], land.floor(p[0], p[1]), p[1]] if len(p) == 2 else p for p in route["points"]]
         plan["routes"].append(dict(route, points=pts))
@@ -511,8 +571,20 @@ def build(brief, out):
     def register(key, data, kind, features, source):
         nonlocal count
         if key not in catalog:
-            visual_quality.palette(data, quality)
+            if ("zone" in brief or land.canyon or suspended) and kind=="terrain" and quality in visual_quality.FLAT:
+                # Preserve each biome's floor hue, including plain Low.
+                if quality=="slop":visual_quality.palette(data,"studslop")
+            else:
+                visual_quality.palette(data, mode)
             styles = dict(brief.get("materials", {}))
+            if kind=="cosmic" or (kind=="terrain" and suspended):
+                styles={**galaxy_geo.ROLES,**styles}
+                if suspended and kind=="terrain":
+                    for g in data.groups:
+                        if g.startswith("GroundIsland"):styles.setdefault(g,"alien_moss" if cosmos.get("grass",cosmos["style"] in ("paradise","alien","dream")) else "lunar_rock")
+            if kind=="terrain" and land.canyon:
+                styles.setdefault("Ground","wash_sand")
+                styles.setdefault("Shale","granite")
             if (
                 kind in shrine.KINDS
                 or kind in WINDOWS
@@ -539,6 +611,8 @@ def build(brief, out):
             merged = {}
             if kind != "terrain" and brief.get("mergeStatic", True) and not source.get("independent"):
                 merged = performance.batch(data, styles, materials.ROLES)
+            if stud:
+                stud_world.attach(data,maps,bank,f["studSpacing"])
             blob = materials.export(data, maps, bank, styles, resolution=brief.get("textureSize", 512))
             (assets / (key + ".glb")).write_bytes(blob)
             catalog[key] = dict(
@@ -554,11 +628,20 @@ def build(brief, out):
             )
         return catalog[key]["triangles"]
 
-    landscape = land.generate()
-    environment.age(landscape,brief.get("patina",0),quality,brief.get("seed",7))
-    landscapeCost = register("Landscape", landscape, "terrain", f, settings["terrain"])
-    records.append(dict(id="Landscape", asset="Landscape", base=[0, 0, 0], yaw=0, scale=1))
-    count += landscapeCost
+    if "zone" in brief:
+        for index,(label,z0,landscape) in enumerate(zone_course.chunks(brief,plan)):
+            key = "Landscape" if not index else label
+            used.add(key)
+            landscapeCost=register(key,landscape,"terrain",f,dict(chunk=label))
+            records.append(dict(id=key,asset=key,base=[0,0,z0],yaw=0,scale=1,zone=label))
+            plan["objects"][-1]["triangles"]=landscapeCost
+            count+=landscapeCost
+    else:
+        landscape = suspended or land.generate()
+        environment.age(landscape,brief.get("patina",0),quality,brief.get("seed",7))
+        landscapeCost = register("Landscape", landscape, "terrain", f, settings["terrain"])
+        records.append(dict(id="Landscape", asset="Landscape", base=[0, 0, 0], yaw=0, scale=1))
+        count += landscapeCost
     for j, scatter in enumerate(brief.get("scatter", [])):
         x0, z0, x1, z1 = scatter["bounds"]
         for i in range(scatter["count"]):
@@ -589,7 +672,7 @@ def build(brief, out):
         kind = o["kind"]
         if quality != "auto" and "scatter" in o and kind in ("tuft", "meadow"):
             o.update(scale=1, yaw=0)
-        if quality in visual_quality.FLAT and kind in ("tuft", "meadow"):
+        if (stud or quality in visual_quality.FLAT) and kind in ("tuft", "meadow"):
             log.append([objid, "grass replaced by green ground"])
             continue
         if (
@@ -767,6 +850,8 @@ def build(brief, out):
                 o["x"], o["z"] = transform(x0, z0, attempt * 137.51, 2 * math.sqrt(attempt), 0)
             x, z = o["x"], o["z"]
             on = land.floor(x, z)
+            if suspended and not auto and not o.get("mounted") and not land.region.covers(sh.Point(x,z)):
+                raise ValueError(objid+" has no island support")
             if auto:
                 if land.blocked.distance(sh.Point(x, z)) < limits.get(
                     "buffer", 1
@@ -860,6 +945,35 @@ def build(brief, out):
                     continue
                 if abs(o["y"] - on) > 0.4 or max(supports) - min(supports) > 0.8:
                     audit.append([objid, "inspect support", supports])
+            if kind=="cosmic" and objid in automatic_ids:
+                def occupied():
+                    return any(a.intersects(b) for a in trial for b in prior) or any(
+                        a.covers(p,q,need[0],need[1]) for a in trial
+                        for route in plan["routes"] for p,q in zip(route["points"],route["points"][1:])
+                    )
+                if o.get("solid") and suspended and occupied():
+                    islands=cosmos["islands"]
+                    cx,cy,cz,rad=islands[cosmos.get("landmarkIsland",-1)]
+                    for i in range(16):
+                        x=o["x"]=cx+rad*.49*math.cos(i*math.pi/8)
+                        z=o["z"]=cz+rad*.49*math.sin(i*math.pi/8)
+                        boxes=proxy(o,kit,cost,need)
+                        trial=[layout_check.Box.read(v) for v in boxes]
+                        if not occupied():
+                            log.append([objid,"moved landmark away from a route or structure"])
+                            break
+                if occupied():
+                    log.append([objid,"omitted celestial detail to preserve clear space"])
+                    accepted=True
+                    break
+            if kind=="cosmic" and suspended and (not o.get("mounted") or o.get("solid")):
+                for box in boxes:
+                    if not box["id"].endswith("_lintel"):
+                        bx,by,bz=box["base"]
+                        if not land.region.covers(sh.Point(bx,bz)):
+                            audit.append([objid,"unsupported over void"])
+                        else:
+                            box["supportY"]=[land.floor(bx,bz)]
             count += register(key, kit, kind, features, recipe)
             door_data.extend(entrances.collect(o,kit,boxes))
             for light in getattr(kit,"lights",[]):
@@ -990,6 +1104,8 @@ def build(brief, out):
                 triangles=landscapeCost,
             )
         )
+    if not plan["objects"] and cosmos:
+        plan["objects"].append(dict(id="SurfaceStudy",base=[0,0,0],size=[1,.01,1],solid=False,visible=False,triangles=landscapeCost))
     if not plan["objects"]:
         raise ValueError("provide at least one physical landmark")
     # Allocate non-obstacle triangles to the cost report without blocking sight or walking.
@@ -1063,7 +1179,21 @@ def build(brief, out):
     sky.settings(visual_quality.sky_options(brief, art, look), art, look)
     import daylight
     daylight.apply(brief,art,look)
-    sky.export(look, maps)
+    if cosmos:
+        report["galaxy"]=galaxy.export(brief,look,out)
+        if cosmos.get("motion") and cosmos["scope"]=="world" and galaxy.level(brief)>1:
+            tracks={}
+            for rec in records:
+                meta=catalog[rec["asset"]]
+                src=meta["recipe"]
+                if meta["kind"]!="cosmic" or src.get("solid"):continue
+                design=src["design"]
+                if design not in (*galaxy_geo.PLANETS,"asteroid"):continue
+                tracks[rec["id"]]=dict(center=rec["base"],speed=.07 if design=="asteroid" else .013,drift=.45 if design=="asteroid" else 0)
+                if len(tracks)>=8:break
+            look["galaxy"]["motion"]=tracks
+    else:
+        sky.export(look, maps)
     if window_lights:
         look["localLights"] = (look.get("localLights", []) + window_lights)[
             : performance.profile(brief.get("profile", "desktop"))["lights"]
@@ -1116,6 +1246,12 @@ def build(brief, out):
             )
             for p in interiors
         ]
+    if "zone" in brief:
+        scene["course"]=brief["course"]
+        write(out/"course.json",scene["course"])
+    if "animals" in brief:
+        import rigged_animals
+        scene["animals"] = rigged_animals.placements(brief, land)
     write(out / "manifest.json", scene)
     write(out / "plan.json", plan)
     write(out / "report.json", report)

@@ -104,13 +104,15 @@ class Kit:
             stride = 44 if textured else 36
             if textured and len(self.uv[name]) != 3 * len(faces):
                 raise ValueError(f"UV count mismatch for {name}")
+            ground = getattr(self, "ground_normals", None) if name.split("_")[0]=="Ground" else None
             for tri, normal, rgb in faces:
                 for corner, p in enumerate(tri):
                     shade = rgb[corner] if isinstance(rgb[0], tuple) else rgb
                     linear = [
                         ((c / 255 + 0.055) / 1.055) ** 2.4 if c > 10 else c / 3294.6 for c in shade
                     ]
-                    data.extend(struct.pack("<9f", *p, *normal, *linear))
+                    shading_normal = ground[p] if ground else normal
+                    data.extend(struct.pack("<9f", *p, *shading_normal, *linear))
                     if textured:
                         data.extend(struct.pack("<2f", *self.uv[name][len(coords)]))
                     coords.append(p)

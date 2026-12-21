@@ -2,9 +2,10 @@
 name: kyronixstudiosmaps
 description: >-
   Use KyronixStudiosMaps to build, dress, review or repair Roblox maps and Blender environments from a brief or reference.
-  Create editable 3D assets, doors, prison gates, lamps and Japanese lanterns with UVs, baking, motion and lag audits.
+  Create editable assets, doors, gates and Japanese lanterns with UVs, baking and lag audits.
+  Use /galaxy for galaxy skies and floating islands.
   Use the Desktop Map Vault for reusable assets, PBR masonry, detailed roads, sky and cloud banks.
-  Recognise map prompts starting with /high, /medium, /low, /slop or /auto.
+  Recognise map prompts starting with /high, /medium, /low, /slop, /auto, /studhigh, /studmedium, /studlow, /studslop or /zone.
   Plan house interiors, purpose-built furnishings, taverns, spawn rooms and indoor objectives with level-aware clearance.
   Includes multi-view concept fitting, adaptive styles, complete buildings, Japanese shrines, arched windows,
   bushes, shrubs, hedges, curtains, blinds, fanlights, trees, grass, water, Blender payloads and escort routes, R15 and custom playable clearance,
@@ -35,9 +36,19 @@ For doors, gates, lanterns, prison blocks and lamps, use [Doors and lighting](re
 For bushes, clipped hedges and topiary, follow [Bushes](references/bushes.md). Use species-specific foliage and real path gaps. Check the silhouette, ground contact, door clearance and overdraw.
 For windows, read [Window depth](references/window-depth.md). Match the reference's divisions. On an arched building opening set `window.shape` to `arch`. Build concentric curved trim, terminate the lower grid at the spring line and fit a fan, sunburst, plain or grid upper pane. Put blinds or fabric below it. Back the entire arch only on sealed facades. Check the crown head-on and from an angle for sky leaks and floating bars against the vault's Fanlights and Arch detail renders. Keep gameplay interiors clear.
 
+## Galaxy environments
+
+For /galaxy, a celestial environment, a space biome or floating islands, read [Galaxy environments](references/galaxy.md) and the matching vault note. Select sky, environment or world scope. Preserve existing geometry on lighting requests. Use galaxy.void for suspended terrain, check support, spawn and fall boundaries, and keep routes clear. Use a single quality tier including stud variants. Inspect the panorama and player views. Supply project-specific sky image IDs separately.
+
 ## Map quality
 
-Recognise `/high`, `/medium`, `/low`, `/slop` and `/auto` as case-insensitive map prompt shortcuts. Accept one as the first word or immediately after `$kyronixstudiosmaps`. Set the world brief's `quality` to the lowercase mode without the slash and remove the shortcut from the concept. Apply it to this request only. A bare shortcut can use a map brief already supplied in the conversation. If no map is specified, ask for the map brief. Ignore shortcuts inside filenames, quoted examples or attached reference material.
+For `/zone` requests, use the course layout in [Stud modes and terrain](references/stud-modes.md) in the active toolkit. Set top-level `zone` and one quality, defaulting to `studmedium`. Accept `/zone high`, `/zone /low`, `/zone stud`, `/zone studslop` and the other tiers. Preserve biome order, distances and the open lane. Read that guide for stud models, rock walls, canyons or wildlife too. Use the rigged animal pack only when needed in low, slop or one of the four stud modes. Never flatten the rigs into scenery. Generate canyons and rock formations as ordinary terrain features at the requested quality.
+
+Recognise `/high`, `/medium`, `/low`, `/slop`, `/auto`, `/studhigh`, `/studmedium`, `/studlow` and `/studslop` as case-insensitive map prompt shortcuts. Accept one as the first word or immediately after `$kyronixstudiosmaps`. Set the world brief's `quality` to the lowercase mode without the slash and remove the shortcut from the concept. Apply it to this request only. A bare shortcut can use a map brief already supplied in the conversation. If no map is specified, ask for the map brief. Ignore shortcuts inside filenames, quoted examples or attached reference material.
+
+For stud variants keep the full stud quality name. Use block canopies, stepped roofs, clipped cliff terraces, contrasting bands and legible props. Follow the scene style at the selected level. Keep the square tile consistent across adjacent faces. Use the stud exporter for standalone block models. Check the vault's Stud modes panel. For `/zone`, start with `references/zone-run.json` and use `scripts/world.py`. For a free-form canyon start with `references/sandstone-pass.json`. Review the route and distant skyline at player height before delivery.
+
+For a canyon, design the valley floor alongside the walls. Use [canyon floors](references/stud-modes.md#canyon-floors) and the sandstone pass example. Trace a shallow wash, vary sediment by distance to the cliff bases and keep the playable route clear. Check the ground from standing height and above. Reject visible square colour seams, tiled granite over the entire floor, hovering rubble and uniformly scattered vegetation. For a paved, snowy or otherwise incompatible floor set `terrain.canyonFloor` to false.
 
 Translate a requested map quality mode into the top-level world brief `quality` or the equivalent `--quality` argument. Use `high` for physical masonry, detailed streets, layered architecture, leafy trees, grass blades and cloud skies. Use `medium` for baked wall detail, lighter foliage, simplified trim and fewer street elements. Use `low` for flush windows, plain surfaces, rounded crowns, green ground without grass and clear skies. Use `slop` for the Low geometry with bright saturated colours. Leave it unset or use `auto` when no mode is requested. Keep device `profile` independent. See [mode examples](README.md).
 
@@ -128,3 +139,4 @@ python scripts/map_auditor_lite.py --rbxlx "project/Map.rbxlx" --json "project/a
 Use the applicable checks. The XML report flags potential coplanar faces on straight and rotated part bounds, unanchored parts, invisible colliders, likely colliding foliage, short door models and portal parts. It also counts parts, lights and emitters. Name and box heuristics can miss a blocked doorway or misread a mesh. Inspect the reported paths. For confirmed simple overlaps, add `--fix-zfight-out "project/Map_Fixed.rbxlx"` with a fresh output name. This expands selected sizes slightly. Recheck the new file and confirm the change visually before adopting it. Preserve the original.
 
 For a full scene, capture matching spawn, overhead and eye-level detail views. Add a reverse street view, an interior or a canopy close-up where relevant. Inspect for silhouette, contrast, clearances, clipping, bare areas and unsupported props. Correct observed defects and re-capture from the same positions. For a smaller edit, compare the affected views. Report what was actually built and tested. Distinguish offline checks, Blender previews and Studio playtests.
+

@@ -89,6 +89,7 @@ class Ground:
     def __init__(self, brief, pads):
         t = brief.get("terrain", {})
         self.t = t
+        self.canyon = brief.get("_canyon")
         self.t_roads = brief.get("roads", [])
         self.palette = brief.get("palette", {})
         self.width, self.depth = t.get("size", [150, 150])
@@ -133,6 +134,8 @@ class Ground:
             + 0.37 * np.cos(xx * 0.21 + zz * 0.16)
             + 0.12 * np.sin(xx * 0.5 - zz * 0.34)
         ) * t.get("relief", 0.7) + t.get("base", 0)
+        if self.canyon:
+            y += self.canyon.field(xx,zz)
         import environment
         environment.field(t,y,xx,zz)
         for x, z, r, h in t.get("hills", []):
@@ -175,6 +178,13 @@ class Ground:
             y += (level - y) * fade(sh.distance(grid, poly.buffer(1.5)), 4)
         self.field = y
         self.wet = sh.union_all([s for s, _ in self.water])
+        if self.canyon:
+            colors=self.canyon.colors
+            if not self.wet.is_empty:
+                colors[sh.distance(grid,self.wet)<2.4]=self.palette.get("sand",(187,166,116))
+            if "snowLine" in t:
+                blend=np.clip((y-t["snowLine"])/3,0,1)[...,None]
+                colors[:]=colors*(1-blend)+np.asarray(self.palette.get("snow",(228,236,248)))*blend
         self.blocked = sh.union_all([self.paved, self.wet, *[p for p, _ in pads]])
         sh.prepare(self.blocked)
 
@@ -199,6 +209,12 @@ class Ground:
     def generate(self):
         k = Kit()
         pal = self.palette
+        smooth = self.canyon and self.canyon.level>1 and not self.canyon.stud
+        if smooth:
+            dz,dx = np.gradient(self.field,self.depth/self.n,self.width/self.n)
+            normals=np.stack((-dx,np.ones_like(dx),-dz),axis=-1)
+            normals/=np.linalg.norm(normals,axis=-1,keepdims=True)
+            k.ground_normals={}
         for i in range(self.n):
             for j in range(self.n):
                 pts = [
@@ -209,6 +225,15 @@ class Ground:
                     )
                     for u, v in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))
                 ]
+                if self.canyon:
+                    corners=((i,j),(i,j+1),(i+1,j+1),(i+1,j))
+                    if smooth:
+                        for p,(u,v) in zip(pts,corners):
+                            k.ground_normals[p]=normals[v,u]
+                    colors=[tuple(int(c) for c in self.canyon.colors[v,u]) for u,v in corners]
+                    for a,b,c in ((0,1,2),(0,2,3)):
+                        k.face("Ground",(colors[a],colors[b],colors[c]),pts[a],pts[b],pts[c])
+                    continue
                 rise = max(y for _, y, _ in pts) - min(y for _, y, _ in pts)
                 x, y, z = pts[0]
                 base = pal.get("grass", (114, 153, 73))
@@ -229,6 +254,8 @@ class Ground:
                     tint(col, 1 + 0.065 * sin(x * 0.18 + z * 0.07) + 0.04 * cos(z * 0.37)),
                     *pts,
                 )
+        if self.canyon:
+            self.canyon.dress(self,k)
         h = self.height
         surface(
             k, self.standard, "Road", pal.get("road", (115, 107, 99)), lambda x, z: h(x, z) + 0.095, 2.5

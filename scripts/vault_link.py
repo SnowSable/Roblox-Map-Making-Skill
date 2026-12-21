@@ -10,6 +10,8 @@ import re
 _session = ContextVar("map_build", default=None)
 SUFFIXES = {".py", ".luau", ".json", ".yaml", ".txt", ".md"}
 FAMILIES = {
+    "Galaxy",
+    "Stud worlds",
     "Doors",
     "Windows",
     "Bushes",
@@ -34,6 +36,7 @@ FIELDS = {
     "facadeOnly",
     "window",
     "use",
+    "height",
     "quality",
 }
 
@@ -226,9 +229,9 @@ def tokens(text):
 
 def category(k):
     ext = Path(k).suffix.lower()
-    if k.startswith("Finishes/"):
+    if k.startswith(("Finishes/","Galaxy/Materials/")):
         return "material"
-    if ext == ".glb":
+    if ext in (".glb", ".rbxm"):
         return "model"
     if ext in (".png", ".jpg", ".webp", ".jpeg"):
         return "image"
@@ -236,6 +239,7 @@ def category(k):
         return "source"
     if ext in (".wav", ".ogg"):
         return "sound"
+    if k.startswith("Galaxy Studies/") and k.endswith("/Brief.json"):return "brief"
     if k.startswith("Toolkit/references/") and ext == ".json":
         return "brief"
     return "other"
@@ -256,7 +260,7 @@ def rank(rel, row, query, mode=None):
     # Lead with a usable material, not a packed channel map.
     material = 0
     if category(rel) == "material":
-        requested = {"high": "1024", "medium": "512", "low": "256", "slop": "256"}.get(
+        requested = {"high": "1024", "medium": "512", "low": "256", "slop": "256", "studhigh":"1024", "studmedium":"512", "studlow":"256", "studslop":"256"}.get(
             mode, "512"
         )
         material = 8 * int("color" in name) + 3 * int(requested in full)
@@ -283,6 +287,9 @@ def details(root, rows, sheets, rel):
         path=str(vault.safe(root / "Assets", rel)),
         type=category(rel),
     )
+    if "modes" in row:
+        out["modes"] = row["modes"]
+        out["catalog"] = "vault:Rigged animals/Catalog.json"
     if category(rel) == "material" and rel.endswith("_color.png"):
         paths = [
             rel[:-10] + "_" + channel + ".png"
@@ -301,7 +308,7 @@ def details(root, rows, sheets, rel):
             out.update(
                 preview=str(sheet), triangles=meta["triangles"], size=meta["size"]
             )
-    for ext, key in [(".blend", "blender"), (".md", "note")]:
+    for ext, key in [(".blend", "blender"), (".rbxmx", "roblox"), (".md", "note")]:
         sibling = Path(rel).with_suffix(ext).as_posix()
         if sibling in rows and sibling != rel:
             out[key] = "vault:" + sibling
@@ -313,6 +320,8 @@ def find(root, rows, query, kind=None, mode=None, limit=10):
     sheets = json.loads(db.read_bytes()) if db.is_file() else {}
 
     def score(k):
+        if "modes" in rows[k] and mode not in rows[k]["modes"]:
+            return None
         if kind and not (
             "recipe" in rows[k] if kind == "recipe" else category(k) == kind
         ):

@@ -13,6 +13,12 @@ python -B scripts/map_vault.py verify ../PairTest/vault-use.json
 
 Use a fresh output folder outside the vault. The tiny [vault example](references/vault-example.json) exercises an editable lantern, shrub and window across the quality modes. It is a component test. Attach lamps and windows to suitable structures in final maps.
 
+## Galaxy maps
+
+Try `/galaxy high Build a moonlit kingdom on floating islands` or `/zone studmedium Race from the moon through a nebula to a black hole`. All eight visual modes work. Use **sky only** to keep an existing map intact.
+
+See the [galaxy guide](references/galaxy.md) for reference images, local generation and Roblox sky uploads. Open **Galaxy environments** in Map Vault for five example worlds, editable models and quality comparisons.
+
 ## Portable vault and world studies
 
 Open **Map Vault / Getting started** for the bundled installation. Use [World upgrades](references/world-upgrades.md) for environmental dressing, road modules, roofs, weathering, image matching, runtime ambience and game balance.
@@ -53,6 +59,10 @@ The shortcut applies to that request. Use `/auto` to let the skill choose the st
 | `/medium` | **Medium** | Textured masonry with baked depth, simpler roofs and windows, lighter roads, fewer leaves and grass tufts. Keeps the main shapes and sky. |
 | `/low` | **Low** | Flat walls and window panels, plain roads, rounded blob trees, solid green ground and a clear sky. No grass blades. |
 | `/slop` | **Slop** | The same simple geometry as Low with extra-saturated colours, bright green ground, vivid trees and a bright blue sky. |
+| `/studhigh` | Stud High | Block silhouettes with stepped roofs, layered buildings, detailed trees and sky. |
+| `/studmedium` | Stud Medium | Simpler trim, fewer foliage layers and softer light. |
+| `/studlow` | Stud Low | Basic blocks, flush panels, solid ground and restrained colours. |
+| `/studslop` | Stud Slop | Stud Low shapes with vivid colours and a bright sky. |
 | `/auto` | **Auto** | Match the concept and images. This is the default when you leave the mode out. |
 
 The original `Map quality = High` format still works. The mode applies to generated scenery. Imported models retain their authored geometry. Choose a device profile separately to set performance limits.
@@ -63,9 +73,18 @@ For JSON briefs, set `"quality": "high"` at the top level. The command-line opti
 python scripts/world.py references/quality-sample.json work/sample-medium --quality medium
 ```
 
-Use `high`, `medium`, `low`, `slop` or `auto`. Run the example from the skill folder with a fresh output directory.
+Use the mode name without the slash in JSON. Run from the skill folder with a fresh output directory.
 
-Place the Map Vault folder onto your desktop!!!!
+### Distance courses, animals and rocky terrain
+
+- `/zone studslop Build a meadow, desert and cherry grove with markers every 40 studs.`
+- `/zone high Build a rocky distance course with three progressively longer biomes.`
+- `/studmedium Add palm trees and a fox beside the trading post.`
+- `/high Build a canyon with rust-red rock walls, broad mesas and a winding path.`
+
+`/zone` and `/zone stud` default to Stud Medium. Follow `/zone` with any regular or stud tier. The animal pack is optional for Low, Slop and all stud tiers. Rocky terrain works in every style. [Canyon floors](references/stud-modes.md#canyon-floors) add a shallow dry wash with blended sediment, loose stones and desert scrub at the appropriate detail level. See [Stud modes and terrain](references/stud-modes.md) for examples, Studio setup and the comparison panel.
+
+Keep the paired **Map Vault** on your Desktop or set `MAP_VAULT` to its location.
 
 [Interior planner and furniture](references/interiors.md) includes six runnable examples, floor plans, level-aware clearance, asset libraries and an offline gallery.
 

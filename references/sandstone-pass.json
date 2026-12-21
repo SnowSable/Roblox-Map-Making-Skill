@@ -1,0 +1,298 @@
+{
+  "concept": "Eroded sandstone canyon with layered canyon walls and a mesa",
+  "quality": "high",
+  "seed": 81,
+  "terrain": {
+    "size": [
+      360,
+      340
+    ],
+    "relief": 0,
+    "erosion": 0,
+    "segments": 96,
+    "canyonFloor": {
+      "path": [
+        [
+          -6,
+          -170
+        ],
+        [
+          4,
+          -70
+        ],
+        [
+          1,
+          -42
+        ],
+        [
+          -4,
+          -27
+        ],
+        [
+          3,
+          -8
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          -8,
+          27
+        ],
+        [
+          1,
+          54
+        ],
+        [
+          -4,
+          92
+        ],
+        [
+          0,
+          170
+        ]
+      ],
+      "width": 13
+    }
+  },
+  "palette": {
+    "grass": [
+      201,
+      142,
+      95
+    ]
+  },
+  "routes": [
+    {
+      "id": "Trail",
+      "kind": "walk",
+      "points": [
+        [
+          0,
+          -90
+        ],
+        [
+          0,
+          89
+        ]
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "Rim0",
+      "kind": "canyonWall",
+      "x": -49,
+      "z": -27,
+      "yaw": 89,
+      "width": 77,
+      "depth": 45,
+      "height": 37,
+      "seed": 20,
+      "geology": "sandstone",
+      "far": false
+    },
+    {
+      "id": "Rim1",
+      "kind": "rockWall",
+      "x": 54,
+      "z": -27,
+      "yaw": 94,
+      "width": 78,
+      "depth": 52,
+      "height": 25,
+      "seed": 21,
+      "geology": "sandstone",
+      "far": false
+    },
+    {
+      "id": "Rim2",
+      "kind": "ridge",
+      "x": -77,
+      "z": 65,
+      "yaw": 84,
+      "width": 100,
+      "depth": 68,
+      "height": 47,
+      "seed": 22,
+      "geology": "sandstone",
+      "far": false
+    },
+    {
+      "id": "Rim3",
+      "kind": "mesa",
+      "x": 64,
+      "z": 52,
+      "yaw": 18,
+      "width": 60,
+      "depth": 60,
+      "height": 34,
+      "seed": 23,
+      "geology": "sandstone",
+      "far": false
+    },
+    {
+      "id": "Rim4",
+      "kind": "butte",
+      "x": 28,
+      "z": 100,
+      "yaw": 0,
+      "width": 50,
+      "depth": 34,
+      "height": 53,
+      "seed": 24,
+      "geology": "sandstone",
+      "far": false
+    },
+    {
+      "id": "Rim5",
+      "kind": "butte",
+      "x": -24,
+      "z": 81,
+      "yaw": -9,
+      "width": 32,
+      "depth": 34,
+      "height": 32,
+      "seed": 25,
+      "geology": "sandstone",
+      "far": false
+    },
+    {
+      "id": "Rim6",
+      "kind": "canyonWall",
+      "x": 0,
+      "z": 143,
+      "yaw": 0,
+      "width": 204,
+      "depth": 39,
+      "height": 19,
+      "seed": 26,
+      "geology": "sandstone",
+      "far": false
+    },
+    {
+      "id": "Rim7",
+      "kind": "ridge",
+      "x": 116,
+      "z": 36,
+      "yaw": 90,
+      "width": 127,
+      "depth": 34,
+      "height": 63,
+      "seed": 27,
+      "geology": "sandstone",
+      "far": false
+    },
+    {
+      "kind": "mesa",
+      "id": "Spur0",
+      "x": -17,
+      "z": -14,
+      "seed": 0,
+      "width": 9,
+      "depth": 6.39,
+      "height": 4,
+      "far": false
+    },
+    {
+      "kind": "mesa",
+      "id": "Spur1",
+      "x": 14,
+      "z": 13,
+      "seed": 1,
+      "width": 10,
+      "depth": 7.1,
+      "height": 6,
+      "far": false
+    },
+    {
+      "kind": "mesa",
+      "id": "Spur2",
+      "x": -22,
+      "z": 33,
+      "seed": 2,
+      "width": 19,
+      "depth": 13.489999999999998,
+      "height": 11,
+      "far": false
+    },
+    {
+      "kind": "mesa",
+      "id": "Spur3",
+      "x": 12,
+      "z": 55,
+      "seed": 3,
+      "width": 9,
+      "depth": 6.39,
+      "height": 3,
+      "far": false
+    },
+    {
+      "kind": "mesa",
+      "id": "Spur4",
+      "x": 17,
+      "z": -17,
+      "seed": 4,
+      "width": 15,
+      "depth": 10.649999999999999,
+      "height": 7,
+      "far": false
+    },
+    {
+      "kind": "mesa",
+      "id": "Spur5",
+      "x": -16,
+      "z": -30,
+      "seed": 5,
+      "width": 7,
+      "depth": 4.97,
+      "height": 2,
+      "far": false
+    }
+  ],
+  "views": [
+    {
+      "id": "Canyon",
+      "eye": [
+        -9,
+        22,
+        -61
+      ],
+      "target": [
+        8,
+        18,
+        42
+      ],
+      "fov": 74,
+      "aspect": 1.78
+    },
+    {
+      "id": "Trail",
+      "eye": [
+        2,
+        5.2,
+        -39
+      ],
+      "target": [
+        0,
+        4,
+        6
+      ],
+      "fov": 74,
+      "aspect": 1.78
+    }
+  ],
+  "lighting": {
+    "azimuth": 136,
+    "altitude": 35,
+    "sun": 4.7,
+    "ambient": 1.12,
+    "sky": [
+      0.35,
+      0.54,
+      0.85
+    ],
+    "exposure": 0.32
+  }
+}

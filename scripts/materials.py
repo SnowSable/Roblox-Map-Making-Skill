@@ -13,6 +13,7 @@ from PIL import Image
 ROLES = {
     **relief.TILES,
     "Ground": "moss",
+    "Outcrop": "granite",
     "Paving": "stone",
     "Road": "cobble",
     "Wall": "brick",
@@ -96,6 +97,11 @@ def bake_size(kind, requested):
 
 
 def bake(kind, size=512):
+    import galaxy_geo
+    if kind in galaxy_geo.TILES:return galaxy_geo.tile(kind,bake_size(kind,size),encode)
+    if kind=="wash_sand":
+        from canyon_floor import sand_tile
+        return sand_tile(encode,bake_size(kind,size))
     if kind in relief.SPAN:
         return relief.generate(kind, encode, size)
     if kind in set(ARCH.values()) | {"boards"}:
@@ -199,6 +205,10 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
                 map_vault.optional(f"Finishes/{resolution}/{tile}_{channel}.png")
                 for channel in ("color", "normal", "orm")
             ]
+            if not any(paths) and resolution==256:
+                from galaxy_geo import TILES
+                if tile in TILES:
+                    paths=[map_vault.optional(f"Galaxy/Materials/{tile}/{tile}_{ch}.png") for ch in ("color","normal","orm")]
             # Reuse a matching native bake if a larger custom set is absent.
             actual = resolution
             if not any(paths) and bake_size(tile, resolution) < resolution:
@@ -238,6 +248,7 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
                         "lacquer": 6,
                         "bronze": 3,
                         "granite": 4,
+                        "wash_sand": 27,
                         "slate": 8,
                         "stucco": 7,
                     }.get(tile, 9)
@@ -270,6 +281,10 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
         for role in kit.textures:
             if split.get(role, role) == "Foliage":
                 attached[role] = tile
+    if "square_stud" in bank:
+        for name,png in kit.textures.items():
+            if png is bank["square_stud"][0]:
+                attached[name]="square_stud"
     doc, data = read_glb(kit.glb())
     kit.finish_keys = dict(attached)
     finishes.tangents(doc, data, kit, attached)
@@ -277,8 +292,17 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
     for mat in doc["materials"]:
         name = mat["name"]
         role = split.get(name, name)
-        if role in ("Reed", "Shingle","Skyline","Snow","Roof", "Arch", "Ground", "Water", "Foam", "CurbSide", "Falls", "Foliage"):
+        if role in ("Sage", "Reed", "Shingle","Skyline","Snow","Roof", "Arch", "Ground", "Water", "Foam", "CurbSide", "Falls", "Foliage"):
             mat["doubleSided"] = True
+        if role in ("Pulse","Orbit","StarFalls","CosmicMetal","Inlay") or role.startswith("Ground"):
+            mat["doubleSided"]=True
+        if role in ("Pulse","StarFalls","Orbit"):
+            c=kit.groups[name][0][2]
+            mat["emissiveFactor"]=[(v/255)**2*(.26 if role=="Orbit" else .84) for v in c]
+        if role.startswith("Orb") and role!="Orbit":
+            mat["emissiveTexture"]=dict(mat["pbrMetallicRoughness"]["baseColorTexture"])
+            strength=1 if role=="OrbSun" else .38 if role in ("OrbLava","OrbShattered") else .12
+            mat["emissiveFactor"]=[strength]*3
         if role in ("Glow", "Foam"):
             mat["emissiveFactor"] = [1, 0.54, 0.18] if role == "Glow" else [0.14, 0.19, 0.2]
         if role in (
@@ -321,7 +345,7 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
                 roughnessFactor=rough, metallicFactor=metal, baseColorFactor=[1, 1, 1, alpha]
             )
             mat["alphaMode"] = "BLEND"
-        if role == "Water":
+        if role == "Water" and attached.get(name)!="square_stud":
             mat["pbrMetallicRoughness"].update(
                 roughnessFactor=0.063, metallicFactor=0.68, baseColorFactor=[1, 1, 1, 0.85]
             )
@@ -449,3 +473,4 @@ def combine(folder, instances):
         compact.extend(raw)
         compact.extend(b"\0" * (-len(compact) % 4))
     return pack(output, compact)
+

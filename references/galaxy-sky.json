@@ -1,0 +1,11 @@
+{
+  "concept": "/galaxy medium spiral sky only",
+  "galaxy": {
+    "scope": "sky",
+    "style": "spiral",
+    "seed": 213,
+    "tilt": 23,
+    "elevation": 19,
+    "stars": 0.94
+  }
+}

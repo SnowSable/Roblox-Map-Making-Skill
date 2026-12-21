@@ -130,11 +130,16 @@ def _build(args, usage):
     import map_vault, vault_link
     args.brief = Path(map_vault.resolve(str(args.brief).replace(chr(92), "/")))
     src = map_vault.resolve_inputs(load(args.brief))
-    src = visual_quality.resolve_brief(src, getattr(args, "quality", None))
+    import zone_course
+    import galaxy
+    src=visual_quality.resolve_brief(src,getattr(args,"quality",None))
+    if getattr(args,"profile",None):src["profile"]=args.profile
+    src=galaxy.inputs(src,args.brief)
+    src=zone_course.prepare(galaxy.prepare(src))
     if "quality" in src:
-        if src["quality"] == "high":
+        if visual_quality.base(src["quality"]) == "high":
             src.setdefault("textureSize", 1024)
-        elif src["quality"] == "medium":
+        elif visual_quality.base(src["quality"]) == "medium":
             src.setdefault("textureSize", 512)
     for obj in src.get("instances", []):
         if obj["kind"] == "custom":
@@ -229,6 +234,17 @@ def _build(args, usage):
                 )
         elif payload:
             perf["warnings"].append(["missing_payload_glb", "Could not verify payload costs"])
+        if scene.get("animals"):
+            perf["studioAnimals"] = dict(rigs=len(scene["animals"]),
+                meshes=sum(a["meshes"] for a in scene["animals"]),
+                joints=sum(a["joints"] for a in scene["animals"]),
+                note="Studio only. Check rendered triangle and animation costs separately.")
+        if "galaxy" in report:
+            g=report["galaxy"]
+            perf["galaxy"]=dict(skyMipMiB=g["skyMipMiB"],estimatedLiveParticles=g["estimatedLiveParticles"],skyIdsReady=g["skyIdsReady"])
+            total=perf["rgbaMipEstimateMiB"]+g["skyMipMiB"]
+            if total>scene["limits"]["textureMiB"]:
+                perf["warnings"].append(["textures_with_sky_mib",total,scene["limits"]["textureMiB"]])
         report["performance"] = perf
         if payload and payload.get("issues"):
             report["issues"].append(["payload_review", payload["issues"]])
@@ -251,6 +267,8 @@ def _build(args, usage):
             folder / "MapData.luau",
             dict(
                 plan=plan, buildId=scene["buildId"], life=scene["life"],
+                course=scene.get("course"),
+                animals=scene.get("animals", []),
                 interiors=scene.get("interiors", []),
                 profiles=scene["profiles"],
                 limits=scene["limits"],

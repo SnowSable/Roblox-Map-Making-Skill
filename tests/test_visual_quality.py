@@ -46,7 +46,7 @@ class QualityModes(unittest.TestCase):
             o = dict(kind="wall", masonry="brick", width=4, height=3, scale=1)
             v.surface(o, q, "desktop")
             k = assemble.make_piece(o, v.features(q), (4.5, 8), None, False)
-            self.assertIn({"high": "BrickFace", "medium": "DistantBrick"}.get(q, "Wall"), k.groups)
+            self.assertIn({"high": "BrickFace", "medium": "DistantBrick"}.get(v.base(q), "Wall"), k.groups)
             if q in v.FLAT:
                 k = v.flat_window("dormer", 1, "clear", None)
                 self.assertEqual(set(k.groups), {"Wall", "Pane"})
@@ -60,7 +60,7 @@ class QualityModes(unittest.TestCase):
             settings = dict(roads=[dict(type="street", width=8)])
             v.roads(settings, q)
             road = settings["roads"][0]
-            self.assertEqual(road["repairs"], q == "high")
+            self.assertEqual(road["repairs"], v.base(q) == "high")
             self.assertEqual(road["finish"], "plain" if q in v.FLAT else "asphalt")
         c = (120, 180, 130)
         self.assertGreater(max(v.bright(c)) - min(v.bright(c)), max(c) - min(c))

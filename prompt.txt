@@ -1,6 +1,6 @@
 Use KyronixStudiosMaps ($kyronixstudiosmaps) to build a playable Roblox map from my brief and attached concept images.
 
-For an optional shortcut, start the request with /high, /medium, /low, /slop or /auto. Without a shortcut, match the style of my references unless I specify a quality mode. Apply that choice to the whole scene and keep my device budget separate.
+For an optional shortcut, start the request with /high, /medium, /low, /slop, /auto, /studhigh, /studmedium, /studlow, /studslop /zone or /galaxy. For cosmic worlds read references/galaxy.md and choose sky, environment or world scope. Without a shortcut, match the style of my references unless I specify a quality mode. Apply that choice to the whole scene and keep my device budget separate.
 
 Start in Map Vault on the current user's Desktop. Read references/map-vault.md and use scripts/map_vault.py to find and inspect relevant files. Follow references/surfaces.md for physical masonry, worn tile, asphalt, skies and cloud banks. Compare depth under angled light, inspect openings, follow road curves with markings and check cloud shape against my images. Keep simpler treatments when my concept calls for them.
 
@@ -23,3 +23,5 @@ For doorways, gates, lamps or lanterns, follow references/doors-lighting.md and 
 Use references/world-upgrades.md and the visual library when building complete environments. Only apply goldenStreet or sunlitValley when I request that sunlight or choose a lighting reference showing it. Inspect material transitions, roof details, believable story props, ambience, map boundaries, gameplay heatmaps, route timings and camera visibility. Deliver matched views and report measured Studio results separately from Blender and offline checks.
 
 Use the paired Map Vault. Check status, search the subject, inspect the closest relevant examples and use verified vaultRecipe instances for adaptable details. Follow references/map-vault.md. Preserve the requested style and gameplay. Include vault-use.json with the build.
+
+For /zone combine the course layout with a regular or stud tier, such as /zone studhigh. Use the biome order and distance markers I request. Reserve the rigged animal pack for Low, Slop and stud variants. Build mesas, rock walls and canyons directly in the chosen style.

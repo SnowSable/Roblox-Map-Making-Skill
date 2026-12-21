@@ -112,7 +112,13 @@ def tangents(doc, data, kit, attached):
         second = (b * u[:, :1] - a * v[:, :1]) * sign
         t /= np.maximum(1e-15, np.linalg.norm(t, axis=1, keepdims=True))
         w = np.where(np.sum(np.cross(normals, t) * second, axis=1) < 0, -1, 1)
-        raw = np.repeat(np.column_stack((t, w)), 3, axis=0).astype("<f4").tobytes()
+        frames = np.repeat(np.column_stack((t, w)), 3, axis=0)
+        if getattr(kit,"ground_normals",None) and name.split("_")[0]=="Ground":
+            smooth = np.asarray([kit.ground_normals[p] for tri,_,_ in kit.groups[name] for p in tri])
+            tangent=frames[:,:3]
+            tangent -= (tangent*smooth).sum(axis=1,keepdims=True)*smooth
+            tangent /= np.maximum(1e-15,np.linalg.norm(tangent,axis=1,keepdims=True))
+        raw = frames.astype("<f4").tobytes()
         mesh["primitives"][0]["attributes"]["TANGENT"] = len(doc["accessors"])
         doc["accessors"].append(
             dict(bufferView=len(doc["bufferViews"]), componentType=5126, count=len(pos) * 3, type="VEC4")

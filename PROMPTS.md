@@ -4,6 +4,14 @@
 
 /high Build a small town. Keep the same layout, cameras and gameplay routes when switching to Medium, Low or Slop. Only generate the mode I request. See [quality modes](README.md).
 
+## Stud worlds and distance courses
+
+/studhigh Build a coastal village with square studs, layered palms, stepped roofs and a wooden dock.
+
+/zone studmedium Build a meadow, a cactus desert and a snowy taiga. Keep the launch path open and put a fox on the meadow shoulder.
+
+/medium Make a canyon trail with an eroded sandstone rim, distinct buttes, a readable skyline and clear walking routes.
+
 ## Purpose-built interiors
 
 Use $kyronixstudiosmaps to plan this building from the attached views. Preserve my protected openings and tell me what you inferred. Establish the rooms, service paths, gameplay routes, stair openings and ceiling plan before furnishing. Build the actual equipment for this venue, including useful surfaces, storage, tools and small supported props. Match its style and mood. Check R15 and the game's tallest and widest playable forms after furnishing. Show me the room plan, eye-level views, route checks and device tests still needed.
@@ -99,3 +107,10 @@ Read [Doors and lighting](references/doors-lighting.md). Match the reference har
 > /low Create a simple port with clean flat walls and rounded trees. Keep the roads, building openings and skyline readable.
 
 See [world upgrades](references/world-upgrades.md).
+
+## Galaxy studies
+
+- /galaxy high Build a cliff citadel above a cobalt nebula. Place the main moon opposite the towers and leave the central route open.
+- /studmedium Make a galaxy lobby with a ringed planet and two stepped floating gardens.
+- /zone studslop Build a galaxy course with moon, asteroid belt, nebula and black hole stages.
+- /medium Replace the sky only with a violet spiral galaxy. Preserve my buildings and lighting.

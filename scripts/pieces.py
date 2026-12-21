@@ -242,7 +242,10 @@ def building(spec, minimum, far=False):
         raise ValueError("unknown roof " + kind)
     height = spec.get("rise", min(w, end) * 0.34)
     k.box("Fascia", WOOD, (0, h + 0.19, end / 2), (w + 2.7, 0.38, end + 2.7))
-    if kind == "dome":
+    if spec.get("_studTier") and kind!="flat":
+        import stud_world
+        stud_world.roof(k,kind,roof,w,end,h,height,spec["_studTier"])
+    elif kind == "dome":
         dome(k, "Roof", roof, (0, h + 0.36, end / 2), min(w, end) * 0.5, height, 32, 9)
         tube(k, "Finial", GOLD, (0, h + height, end / 2), (0, h + height + 2, end / 2), 0.35, 0.04)
     elif kind == "flat":

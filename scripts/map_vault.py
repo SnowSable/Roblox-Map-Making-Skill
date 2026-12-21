@@ -162,6 +162,15 @@ def index(root):
             group = "Models/" + f.stem
         label = Path(rel).stem
         for word, hints in {
+            "galaxy/planets/":"planet celestial space",
+            "galaxy/skyboxes/":"starfield sky celestial nebula space",
+            "wash_sand":"canyon floor sand sediment cracked desert wash",
+            "sandstone-":"canyon trail rocky terrain mesa",
+            "stud worlds/":"stud square block voxel studded",
+            "stud worlds/garden":"tree oak",
+            "stud worlds/palm":"tree tropical",
+            "stud worlds/orchard":"tree blossom",
+            "stud worlds/pine":"tree evergreen",
             "world studies/":"environment scene",
             "golden-street":"golden sunlight rays amber street",
             "sunlit-valley":"golden sunlight mountain valley haze",
@@ -276,6 +285,13 @@ def index(root):
                     for k in ("style", "state", "anchor", "bounds", "size", "triangles", "batches")
                 }
                 label += " interior furnishings floor " + item["style"]
+        if rel.startswith("Rigged animals/"):
+            import rigged_animals as rigs
+            metadata["modes"] = list(rigs.ALLOWED)
+            if rel == rigs.PACK:
+                entries = json.loads((f.parent/"Catalog.json").read_bytes())
+                metadata["terms"] = " ".join(n + " " + " ".join(e["path"][2:-1]) for n,e in entries.items())
+                label += " animals rigged wildlife pets animation"
         metadata.update(vault_link.describe(rel, f))
         rows[rel] = dict(sha256=sha(f), bytes=f.stat().st_size, group=group, tags=label, **metadata)
         groups[group].append(rel)
@@ -294,7 +310,7 @@ def index(root):
         "",
     ]
     if (root / "Vegetation and window depth.md").exists():home.extend(["[[Vegetation and window depth]]",""])
-    for topic in ("World studies","Visual library","Getting started"):
+    for topic in ("Galaxy environments","World studies","Stud modes","Rigged animals","Visual library","Getting started"):
         if (root/(topic+".md")).exists():home.extend(["[["+topic+"]]",""])
     if (root/"Doors and lighting.md").exists():home.extend(["[[Doors and lighting]]",""])
     page_names = [g.replace("/", " - ").casefold() for g in groups]
@@ -320,7 +336,7 @@ def index(root):
             ):
                 page += ["![[Assets/" + r + "|480]]", ""]
             page += ["- [" + r.replace("[", "(").replace("]", ")") + "](../Assets/" + quote(r) + ")"]
-            if r.lower().endswith((".glb", ".rbxmx", ".blend", ".png", ".json")) and (
+            if r.lower().endswith((".glb", ".rbxmx", ".rbxm", ".blend", ".png", ".json")) and (
                 "/materials/" not in r and "/maps/" not in r
             ):
                 page[-1] += " · `vault:" + r + "`"
@@ -424,7 +440,8 @@ def main():
     f.add_argument("text")
     f.add_argument("--limit", type=int, default=10)
     f.add_argument("--type", choices=sorted(vault_link.TYPES))
-    f.add_argument("--quality", choices=("auto","high","medium","low","slop"))
+    from visual_quality import MODES,mode
+    f.add_argument("--quality", type=mode, choices=MODES)
     f = sub.add_parser("fetch")
     f.add_argument("asset")
     f.add_argument("out", type=Path)

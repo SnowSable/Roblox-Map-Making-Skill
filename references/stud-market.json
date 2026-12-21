@@ -1,0 +1,388 @@
+{
+  "concept": "A sunny block-built trading post beside a coral boulevard, green meadow and terraced cliffs",
+  "quality": "studhigh",
+  "seed": 11,
+  "profile": "desktop",
+  "terrain": {
+    "size": [
+      128,
+      112
+    ],
+    "relief": 0,
+    "segments": 18,
+    "erosion": 0
+  },
+  "roads": [
+    {
+      "type": "street",
+      "points": [
+        [
+          -64,
+          -8
+        ],
+        [
+          64,
+          -8
+        ]
+      ],
+      "width": 7,
+      "pavement": 1.2
+    }
+  ],
+  "palette": {
+    "grass": [
+      128,
+      188,
+      68
+    ],
+    "road": [
+      199,
+      81,
+      67
+    ]
+  },
+  "instances": [
+    {
+      "id": "Market",
+      "kind": "building",
+      "style": "shop",
+      "bays": 3,
+      "floors": 1,
+      "roof": "gable",
+      "depth": 12,
+      "x": 2,
+      "z": 1,
+      "roofColor": [
+        43,
+        109,
+        163
+      ],
+      "wall": [
+        235,
+        173,
+        85
+      ],
+      "rise": 6,
+      "glass": "clear",
+      "window": {
+        "use": "shop"
+      },
+      "facadeOnly": true,
+      "entry": "fourPanel"
+    },
+    {
+      "id": "Orchard",
+      "kind": "orchard",
+      "x": -19,
+      "z": 2,
+      "height": 16
+    },
+    {
+      "id": "Oak",
+      "kind": "garden",
+      "x": 22,
+      "z": 1.6,
+      "height": 16
+    },
+    {
+      "id": "Shrub",
+      "kind": "bush",
+      "x": -11.4,
+      "z": -0.52,
+      "height": 2.05
+    },
+    {
+      "id": "Picket",
+      "kind": "fence",
+      "x": -18,
+      "z": -2.65,
+      "length": 9
+    },
+    {
+      "id": "RightFence",
+      "kind": "fence",
+      "x": 21,
+      "z": -2.65,
+      "length": 9
+    },
+    {
+      "id": "Lantern",
+      "kind": "studLamp",
+      "x": 10.5,
+      "z": -1.65,
+      "scale": 0.77
+    },
+    {
+      "id": "Foliage",
+      "kind": "shrub",
+      "x": 15.1,
+      "z": -0.46,
+      "height": 2
+    },
+    {
+      "id": "Ridge0",
+      "kind": "cliff",
+      "x": -48,
+      "z": 26,
+      "depth": 14,
+      "width": 15.99,
+      "height": 14,
+      "color": [
+        110,
+        134,
+        171
+      ]
+    },
+    {
+      "id": "Ridge1",
+      "kind": "cliff",
+      "x": -32,
+      "z": 26,
+      "depth": 14,
+      "width": 15.99,
+      "height": 14,
+      "color": [
+        110,
+        134,
+        171
+      ]
+    },
+    {
+      "id": "Ridge2",
+      "kind": "cliff",
+      "x": -16,
+      "z": 26,
+      "depth": 14,
+      "width": 15.99,
+      "height": 11,
+      "color": [
+        110,
+        134,
+        171
+      ]
+    },
+    {
+      "id": "Ridge3",
+      "kind": "cliff",
+      "x": 0,
+      "z": 26,
+      "depth": 14,
+      "width": 15.99,
+      "height": 14,
+      "color": [
+        110,
+        134,
+        171
+      ]
+    },
+    {
+      "id": "Ridge4",
+      "kind": "cliff",
+      "x": 16,
+      "z": 26,
+      "depth": 14,
+      "width": 15.99,
+      "height": 14,
+      "color": [
+        110,
+        134,
+        171
+      ]
+    },
+    {
+      "id": "Ridge5",
+      "kind": "cliff",
+      "x": 32,
+      "z": 26,
+      "depth": 14,
+      "width": 15.99,
+      "height": 12,
+      "color": [
+        110,
+        134,
+        171
+      ]
+    },
+    {
+      "id": "Ridge6",
+      "kind": "cliff",
+      "x": 48,
+      "z": 26,
+      "depth": 14,
+      "width": 15.99,
+      "height": 14,
+      "color": [
+        110,
+        134,
+        171
+      ]
+    },
+    {
+      "id": "Flowers0",
+      "kind": "flowers",
+      "x": -12.25,
+      "z": -3,
+      "height": 1.2
+    },
+    {
+      "id": "Flowers1",
+      "kind": "flowers",
+      "x": -10.69,
+      "z": -3,
+      "height": 1.6
+    },
+    {
+      "id": "Flowers2",
+      "kind": "flowers",
+      "x": -9.129999999999999,
+      "z": -3,
+      "height": 1.2
+    },
+    {
+      "id": "Flowers3",
+      "kind": "flowers",
+      "x": -7.57,
+      "z": -3,
+      "height": 1.6
+    },
+    {
+      "id": "Flowers4",
+      "kind": "flowers",
+      "x": -6.01,
+      "z": -3,
+      "height": 1.2
+    },
+    {
+      "id": "HillPine",
+      "kind": "pine",
+      "x": -29,
+      "z": 12.3,
+      "height": 14
+    },
+    {
+      "id": "Grove",
+      "kind": "garden",
+      "x": -41,
+      "z": 6,
+      "height": 13
+    },
+    {
+      "id": "RowPine",
+      "kind": "pine",
+      "x": 36,
+      "z": 11,
+      "height": 18
+    },
+    {
+      "id": "Approach",
+      "kind": "studBlocks",
+      "x": 2,
+      "z": -1.55,
+      "solid": false,
+      "blocks": [
+        {
+          "base": [
+            0,
+            0.018,
+            -1.68
+          ],
+          "size": [
+            4.9,
+            0.09,
+            1.02
+          ],
+          "color": [
+            237,
+            209,
+            166
+          ]
+        },
+        {
+          "base": [
+            0,
+            0.018,
+            -0.5599999999999998
+          ],
+          "size": [
+            4.9,
+            0.09,
+            1.02
+          ],
+          "color": [
+            222,
+            196,
+            151
+          ]
+        },
+        {
+          "base": [
+            0,
+            0.018,
+            0.5600000000000003
+          ],
+          "size": [
+            4.9,
+            0.09,
+            1.02
+          ],
+          "color": [
+            237,
+            209,
+            166
+          ]
+        },
+        {
+          "base": [
+            0,
+            0.018,
+            1.6800000000000004
+          ],
+          "size": [
+            4.9,
+            0.09,
+            1.02
+          ],
+          "color": [
+            222,
+            196,
+            151
+          ]
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "id": "Shop",
+      "eye": [
+        -8,
+        10.5,
+        -37
+      ],
+      "target": [
+        0,
+        6.7,
+        0
+      ],
+      "fov": 74,
+      "aspect": 1.72
+    }
+  ],
+  "lighting": {
+    "azimuth": 147,
+    "altitude": 48,
+    "ambient": 1.14,
+    "sun": 4.1,
+    "sunColor": [
+      1,
+      0.954,
+      0.84
+    ],
+    "exposure": 0.38,
+    "sky": [
+      0.38,
+      0.72,
+      1
+    ]
+  }
+}

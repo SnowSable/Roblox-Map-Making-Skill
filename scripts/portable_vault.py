@@ -7,6 +7,10 @@ import shutil, subprocess, json, zipfile, re, argparse
 import map_vault, visual_catalog
 
 LIBRARIES = {
+    "Galaxy",
+    "Galaxy Studies",
+    "Stud worlds",
+    "Rigged animals",
     "Toolkit",
     "Studio",
     "Finishes",
@@ -29,7 +33,10 @@ LIBRARIES = {
 def include(rel):
     parts = Path(rel).parts
     name = parts[0]
-    if parts[-1] in ("Night street.png","Blind detail.png","Curtain detail.png"):return False
+    if Path(rel).suffix.lower() == ".rbxm":
+        return False  # User-supplied binary packs stay private.
+    if parts[-1] in ("Night street.png", "Blind detail.png", "Curtain detail.png"):
+        return False
     if name not in LIBRARIES or any(
         p.startswith(".") or p.lower() in ("references", "__pycache__", "private")
         for p in parts[1:]
@@ -41,6 +48,7 @@ def include(rel):
         ".blend",
         ".json",
         ".glb",
+        ".rbxmx",
         ".md",
         ".txt",
         ".luau",
@@ -51,7 +59,9 @@ def include(rel):
         return False
     if name in ("Depth Studies", "Entrance Studies"):
         return len(parts) == 2 and rel.endswith(".png")
-    if name == "World studies" and ("library" in parts or "materials" in parts or "Finishes" in parts):
+    if name == "World studies" and (
+        "library" in parts or "materials" in parts or "Finishes" in parts
+    ):
         return False
     return True
 
@@ -76,10 +86,35 @@ def stage(src, root):
             to.write_text(s.rstrip() + "\n", "utf8")
         else:
             shutil.copy2(f, to)
-    for name in ["Getting started.md", "World studies.md", "Install.py"]:
-        if name=="World studies.md":
-            (root/name).write_text((src/name).read_text("utf-8-sig").split("## Working reference pair")[0],"utf8")
-        else:shutil.copy2(src / name, root / name)
+    for name in [
+        "Galaxy environments.md",
+        "Getting started.md",
+        "Stud modes.md",
+        "Rigged animals.md",
+        "World studies.md",
+        "Install.py",
+    ]:
+        if name == "Rigged animals.md":
+            info = (src / name).read_text("utf-8-sig")
+            info = info.replace(
+                "[Original pack](Assets/Rigged%20animals/Animal%20Pack%20Rigged.rbxm) · ",
+                "",
+            )
+            guide = "The original RBXM is an optional local dependency. To use wildlife, place your own licensed copy at `Assets/Rigged animals/Animal Pack Rigged.rbxm` and run `python -B Assets/Toolkit/scripts/map_vault.py refresh` from Map Vault. Keep that file out of public commits."
+            if guide not in info:
+                info = info.replace(
+                    "# Rigged animals", "# Rigged animals\n\n" + guide, 1
+                )
+            (root / name).write_text(info, "utf8")
+        elif name == "World studies.md":
+            (root / name).write_text(
+                (src / name)
+                .read_text("utf-8-sig")
+                .split("## Working reference pair")[0],
+                "utf8",
+            )
+        else:
+            shutil.copy2(src / name, root / name)
     for name, keys in {
         "Doors and lighting": [
             "Doors",
@@ -101,12 +136,14 @@ def stage(src, root):
             s += "\n![[Assets/" + keys[-1] + "/" + img.name + "]]\n"
         (root / (name + ".md")).write_text(s, "utf8")
     (root / "Map guide.md").write_text(
-        "# KyronixStudiosMaps\n\n[[Getting started]] · [[Visual library]] · [[World studies]] · [[Doors and lighting]] · [[Vegetation and window depth]]\n\n[[Assets/Toolkit/README|Toolkit manual]]\n",
+        "# KyronixStudiosMaps\n\n[[Getting started]] · [[Galaxy environments]] · [[Stud modes]] · [[Rigged animals]] · [[Visual library]] · [[World studies]] · [[Doors and lighting]] · [[Vegetation and window depth]]\n\n[[Assets/Toolkit/README|Toolkit manual]]\n",
         "utf8",
     )
     # Only copy the previews used by actual included GLBs.
     cached = json.loads((src / "Visual library/search.json").read_bytes())
-    selected = {k: v for k, v in cached.items() if include(k) and (root / "Assets" / k).exists()}
+    selected = {
+        k: v for k, v in cached.items() if include(k) and (root / "Assets" / k).exists()
+    }
     folder = root / "Visual library"
     folder.mkdir()
     for filename in {r["thumbnail"] for r in selected.values()}:
@@ -118,11 +155,26 @@ def stage(src, root):
 
 def finish(root, output):
     (root / ".distribution-stage").unlink(missing_ok=True)
+    (root / ".gitattributes").write_text("* -text\n", "utf8")
+    (root / ".gitignore").write_text(
+        "__pycache__/\n*.py[cod]\n*.blend[0-9]*\n.venv/\n.obsidian/\n.ruff_cache/\n.DS_Store\nThumbs.db\n*.rbxm\n",
+        "utf8",
+    )
     for path in root.rglob("*"):
-        if path.is_file() and path.suffix.lower() in (".py",".json",".md",".yaml",".txt",".luau",".html"):
-            text=path.read_text("utf-8-sig").replace(chr(92),"/").lower()
-            if re.search("([a-z]:/+users/+|file:/{3}|/(?:home|users)/[^/ ]+/)",text):
-                raise ValueError("nonportable path "+str(path.relative_to(root)))
+        if path.is_file() and path.stat().st_size >= 100 * 1024**2:
+            raise ValueError("split oversized distribution file " + path.name)
+        if path.is_file() and path.suffix.lower() in (
+            ".py",
+            ".json",
+            ".md",
+            ".yaml",
+            ".txt",
+            ".luau",
+            ".html",
+        ):
+            text = path.read_text("utf-8-sig").replace(chr(92), "/").lower()
+            if re.search("([a-z]:/+users/+|file:/{3}|/(?:home|users)/[^/ ]+/)", text):
+                raise ValueError("nonportable path " + str(path.relative_to(root)))
     for brief in (root / "Assets/Toolkit/references").glob("*.json"):
         for rel in re.findall(r'"vault:([^"]+)"', brief.read_text("utf-8-sig")):
             if not map_vault.safe(root / "Assets", rel).is_file():

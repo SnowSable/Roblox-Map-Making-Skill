@@ -1,0 +1,16 @@
+{
+  "concept": "/zone studslop A flower meadow, a desert and cherry orchards along a distance course",
+  "zone": {
+    "biomes": [
+      "meadow",
+      "desert",
+      "cherry",
+      "taiga"
+    ],
+    "length": 120,
+    "growth": 24,
+    "interval": 40
+  },
+  "profile": "desktop",
+  "seed": 130
+}

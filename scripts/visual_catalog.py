@@ -239,7 +239,7 @@ def index(root):
                 "",
             ]
             links = []
-            for ext in [".glb", ".blend", ".json", ".md"]:
+            for ext in [".glb", ".blend", ".rbxmx", ".json", ".md"]:
                 sibling = path.with_suffix(ext)
                 if sibling.exists():
                     links.append(
