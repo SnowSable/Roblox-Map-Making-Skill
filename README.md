@@ -1,5 +1,7 @@
 # KyronixStudiosMaps
 
+**VAULT FOR THIS SKILL IS AVAILABLE IN THIS SERVER https://discord.gg/faDNN26ZjA**
+
 ## Paired skill and vault
 
 Keep the complete **Map Vault** together. The embedded skill runs from `Assets/Toolkit` after `python Install.py`. A matching standalone toolkit can also sit beside Map Vault. Use the [pairing and search guide](references/map-vault.md) for overrides and diagnostics.
