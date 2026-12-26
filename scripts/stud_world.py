@@ -68,6 +68,7 @@ def attach(kit, folder, bank, spacing):
             Image.open(BytesIO(bank[TILE][2])).getchannel(ch).save(
                 folder / f"{TILE}_{suffix}.png"
             )
+    routed=any(role.startswith(("Sweep","ReturnRoof","ReturnGable")) for role in kit.groups)
     for name, faces in kit.groups.items():
         if (
             not faces
@@ -77,12 +78,24 @@ def attach(kit, folder, bank, spacing):
         ):
             continue
         kit.textures[name] = bank[TILE][0]
-        uv = kit.uv[name]
+        if routed:
+            key="route_studs"
+            if key not in bank:
+                bank[key]=[encode(np.tile(np.asarray(Image.open(BytesIO(raw))),(8,8,1))) for raw in bank[TILE]]
+                for suffix,png in zip(("color","normal","orm"),bank[key]):
+                    (folder/f"{key}_{suffix}.png").write_bytes(png)
+                for ch,suffix in [(1,"roughness"),(2,"metalness")]:
+                    Image.open(BytesIO(bank[key][2])).getchannel(ch).save(folder/f"{key}_{suffix}.png")
+            kit.textures[name]=bank[key][0]
+            if name.startswith(("Sweep","Earth","ReturnRoof","ReturnGable")) and kit.uv.get(name):continue
+        # Stud projections deliberately replace any continuous cloth or board UVs.
+        pitch=spacing*(8 if routed else 1)
+        uv = kit.uv[name] = []
         for tri, n, _ in faces:
             axis = max(range(3), key=lambda j: abs(n[j]))
             i, j = ((2, 1), (0, 2), (0, 1))[axis]
             sign = 1 if axis == 1 else -1
-            uv.extend((p[i] / spacing, sign * p[j] / spacing) for p in tri)
+            uv.extend((p[i] / pitch, sign * p[j] / pitch) for p in tri)
 
 
 def tree(kind, h, seed=7, far=False, tier="high"):
@@ -539,3 +552,26 @@ if __name__ == "__main__":
             indent=2,
         )
     )
+
+def oriented_boxes(unit,operations,bank):
+    """Apply a single local grid to rotated blocks, including their caps and undersides."""
+    import numpy as np
+    by_id={o['id']:o for o in operations if o.get('type')=='box' and o.get('id')}
+    for window in unit.owners:
+        op=by_id.get(window['owner'])
+        role=window['role']
+        if not op or window['count']!=12 or not op.get('yaw',0)%90:continue
+        parts=[p for p in unit.parts if p['owner']==window['owner'] and p['role']==role]
+        if len(parts)!=1:continue
+        tex=unit.k.textures.get(role)
+        tile=next((k for k in (TILE,'route_studs') if k in bank and tex is bank[k][0]),None)
+        if not tile:continue
+        basis=np.array(parts[0]['axes'])
+        pivot=parts[0]['center']
+        for j in range(window['first'],window['first']+12):
+            tri,n,_=unit.k.groups[role][j]
+            xyz=np.round((np.array(tri)-pivot)@basis.T,6)
+            axis=int(np.argmax(abs(basis@np.array(n))))
+            u,v=((2,1),(0,2),(0,1))[axis]
+            pitch=8 if tile=='route_studs' else 1
+            unit.k.uv[role][3*j:3*j+3]=[(p[u]/pitch,(1 if axis==1 else -1)*p[v]/pitch) for p in xyz]

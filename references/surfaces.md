@@ -2,6 +2,8 @@
 
 Use the world builder for these features. The legacy Part facades remain a simple option. Read [the vault guide](map-vault.md) before selecting assets. Mark which reference controls geometry, finish, age, weather and lighting. Review one representative frontage, a road bend and an open horizon before repeating them. Preserve low-poly, classic and mixed art styles.
 
+Read [environment design](environment.md) for automatic High construction, fitted interior roofs and floorboards, paving, declared equipment panels and export verification.
+
 ## Masonry at player height
 
 Use [the street study](street-relief.json) or [the aged entry](worn-tile.json). The building front is local -Z. This building has real openings and a limestone veneer.

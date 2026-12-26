@@ -1,0 +1,529 @@
+{
+ "name": "03 Monastery pass",
+ "brief": "Cliff shelf, cloister, highland switchback and railway crossing below",
+ "failure": "A generic church on a flat slab or a road that climbs only in projection",
+ "quality": "high",
+ "seed": 813,
+ "rig": {
+  "height": 7.35,
+  "width": 3.3,
+  "grade": 0.36
+ },
+ "profile": "desktop",
+ "evidence": [
+  "P0045",
+  "P0059",
+  "P0065",
+  "P0102",
+  "P0104"
+ ],
+ "views": [
+  {
+   "name": "Approach",
+   "eye": [
+    -35,
+    -2.5,
+    40
+   ],
+   "target": [
+    -21,
+    23,
+    -21
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Choice",
+   "eye": [
+    -28,
+    15.3,
+    11.25
+   ],
+   "target": [
+    -21,
+    23,
+    -21
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Arrival",
+   "eye": [
+    -22,
+    20.41,
+    -14
+   ],
+   "target": [
+    -22,
+    20.21,
+    -25
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Reverse",
+   "eye": [
+    -22,
+    20.21,
+    -15
+   ],
+   "target": [
+    -35,
+    -4.9,
+    40
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Overview",
+   "eye": [
+    57,
+    64,
+    76
+   ],
+   "target": [
+    0,
+    7,
+    0
+   ],
+   "fov": 66
+  },
+  {
+   "name": "Underside",
+   "eye": [
+    19,
+    -6.3,
+    6
+   ],
+   "target": [
+    15,
+    3,
+    2
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Hairpin",
+   "eye": [
+    56,
+    24,
+    51
+   ],
+   "target": [
+    23,
+    -1,
+    33
+   ],
+   "fov": 64
+  },
+  {
+   "name": "Inside",
+   "eye": [
+    25,
+    4,
+    39
+   ],
+   "target": [
+    32,
+    1,
+    34
+   ],
+   "fov": 64
+  },
+  {
+   "name": "Shelf",
+   "eye": [
+    -14,
+    36,
+    34
+   ],
+   "target": [
+    -26,
+    10,
+    10
+   ],
+   "fov": 64
+  },
+  {
+   "name": "Pass",
+   "eye": [
+    4,
+    68,
+    90
+   ],
+   "target": [
+    0,
+    5,
+    11
+   ],
+   "fov": 71
+  }
+ ],
+ "operations": [
+  {
+   "id": "Box0",
+   "type": "box",
+   "at": [
+    0,
+    -8,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -0.3,
+     0
+    ],
+    "sz": [
+     90,
+     0.6,
+     90
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Bank1",
+   "type": "bank",
+   "at": [
+    -37,
+    -8,
+    -28
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 19,
+    "d": 32,
+    "h": 22.8,
+    "kind": "rock"
+   }
+  },
+  {
+   "id": "Bank2",
+   "type": "bank",
+   "at": [
+    35,
+    -8,
+    -28
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 19,
+    "d": 32,
+    "h": 29,
+    "kind": "rock"
+   }
+  },
+  {
+   "id": "Bank3",
+   "type": "bank",
+   "at": [
+    -23,
+    -8,
+    -24
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 40,
+    "d": 30,
+    "h": 23
+   }
+  },
+  {
+   "id": "Box4",
+   "type": "box",
+   "at": [
+    -22,
+    15.2,
+    -23
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -0.23,
+     0
+    ],
+    "sz": [
+     41,
+     0.46,
+     29
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Room5",
+   "type": "room",
+   "at": [
+    -22,
+    15.2,
+    -26
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 21,
+    "use": "books"
+   }
+  },
+  {
+   "id": "Tunnel6",
+   "type": "tunnel",
+   "at": [
+    -37,
+    15.2,
+    -23
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 21,
+    "width": 7,
+    "rise": 2
+   }
+  },
+  {
+   "id": "Tunnel7",
+   "type": "tunnel",
+   "at": [
+    -7,
+    15.2,
+    -23
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 21,
+    "width": 7,
+    "rise": 2
+   }
+  },
+  {
+   "id": "Span8",
+   "type": "span",
+   "at": [
+    15,
+    -8,
+    2
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 43,
+    "width": 7,
+    "height": 11,
+    "bays": 4,
+    "bend": -5,
+    "rail": true
+   }
+  },
+  {
+   "id": "Route9",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      -35,
+      -7.9,
+      40
+     ],
+     [
+      32,
+      -0.35,
+      39
+     ],
+     [
+      32,
+      0.15,
+      28
+     ],
+     [
+      -36,
+      9.6,
+      22
+     ],
+     [
+      -36,
+      10.1,
+      11
+     ],
+     [
+      -10,
+      13.65,
+      8
+     ],
+     [
+      -22,
+      15.21,
+      -5
+     ],
+     [
+      -22,
+      15.21,
+      -18
+     ]
+    ],
+    "width": 7,
+    "retain": -8.6
+   }
+  },
+  {
+   "id": "scree10",
+   "type": "scree",
+   "at": [
+    24,
+    -8,
+    -17
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 29,
+    "scale": 2.5,
+    "count": 25,
+    "kind": "rock"
+   }
+  },
+  {
+   "id": "grove11",
+   "type": "grove",
+   "at": [
+    27,
+    -8,
+    -13
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "h": 18
+   }
+  },
+  {
+   "id": "grove12",
+   "type": "grove",
+   "at": [
+    34,
+    -8,
+    -9
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "h": 13
+   }
+  },
+  {
+   "id": "grove13",
+   "type": "grove",
+   "at": [
+    39,
+    -8,
+    -15
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "h": 17
+   }
+  },
+  {
+   "id": "grove14",
+   "type": "grove",
+   "at": [
+    21,
+    -8,
+    -19
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "h": 13
+   }
+  },
+  {
+   "id": "grove15",
+   "type": "grove",
+   "at": [
+    -40,
+    -8,
+    1
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "h": 17
+   }
+  },
+  {
+   "id": "grove16",
+   "type": "grove",
+   "at": [
+    -32,
+    -8,
+    -4
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "h": 16
+   }
+  },
+  {
+   "id": "grove17",
+   "type": "grove",
+   "at": [
+    -29,
+    -8,
+    1
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "h": 14
+   }
+  },
+  {
+   "id": "meadow18",
+   "type": "meadow",
+   "at": [
+    30,
+    -7.955,
+    -11
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 15,
+    "d": 10
+   }
+  },
+  {
+   "id": "meadow19",
+   "type": "meadow",
+   "at": [
+    -35,
+    -7.955,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 15,
+    "d": 10
+   }
+  }
+ ]
+}

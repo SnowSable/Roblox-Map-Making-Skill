@@ -1,6 +1,29 @@
 # KyronixStudiosMaps
 
-**VAULT FOR THIS SKILL IS AVAILABLE IN THIS SERVER https://discord.gg/faDNN26ZjA**
+Open **Design review** in Map Vault to choose a starting point. For a new layout, [compare routes](references/universal.md) before modeling. Use the [delivery checks](references/phase-three.md) to review exports, repairs and Studio evidence.
+
+[High surfaces](references/high-surfaces.md) · Choose rock, timber and fabric finishes, apply weather locally and inspect the results from player height.
+
+[Field lab](references/field-lab.md) · Shape riverbeds, build working quays, bank roads, connect level T junctions and test changes from fixed cameras.
+
+[Curved paths and ramps](references/continuous-routes.md) · Build smooth switchbacks and test both edges. The vault includes matched views and two walkthroughs.
+
+[Environment workshop](references/workshop.md) · Search by construction detail, build a measured section and check the exported result across eight modes.
+
+
+## Designing a map
+
+For **clock towers and mountains**, use the [construction guide](references/landmarks.md) and open **Tower and terrain guide** in Map Vault. Try `python scripts/fieldbook.py --brief "volcanic harbour with a time beacon, no bell or snow"`. The guide covers six editable studies and the quality checks.
+
+For High and Stud High, start with the [physical construction guide](references/production.md). The paired vault includes a photo fieldbook, a finish viewer, ten editable studies and independent grass and route checks. Open **High environment guide** in Map Vault. Use `python scripts/fieldbook.py "awning corner"` to find real references. The gallery marks offline previews and outstanding Studio checks separately.
+
+Start with the player's route. [Environment design](references/environment.md) explains physical surfaces in High, camera checks and six editable examples in the vault. Run `python scripts/check_environments.py` for the original six and `python scripts/check_production.py` for the ten High builds. Use `--release` on the latter for a strict Studio gate.
+
+## When there is no preset
+
+Describe the place, what players do there and any must-have features. Try `/studmedium Build a library suspended from the roots of a floating forest. Players climb between reading rooms on two separate loops.`
+
+The [design workflow](references/universal.md) covers photographic studies, optional concept sheets, layout comparisons, original geometry and staged reviews. See **Universal design** in Map Vault for twelve editable studies.
 
 ## Paired skill and vault
 
@@ -61,7 +84,7 @@ The shortcut applies to that request. Use `/auto` to let the skill choose the st
 | `/medium` | **Medium** | Textured masonry with baked depth, simpler roofs and windows, lighter roads, fewer leaves and grass tufts. Keeps the main shapes and sky. |
 | `/low` | **Low** | Flat walls and window panels, plain roads, rounded blob trees, solid green ground and a clear sky. No grass blades. |
 | `/slop` | **Slop** | The same simple geometry as Low with extra-saturated colours, bright green ground, vivid trees and a bright blue sky. |
-| `/studhigh` | Stud High | Block silhouettes with stepped roofs, layered buildings, detailed trees and sky. |
+| `/studhigh` | Stud High | Block silhouettes, stepped roofs and continuous three-dimensional stud clumps on every grassy surface. |
 | `/studmedium` | Stud Medium | Simpler trim, fewer foliage layers and softer light. |
 | `/studlow` | Stud Low | Basic blocks, flush panels, solid ground and restrained colours. |
 | `/studslop` | Stud Slop | Stud Low shapes with vivid colours and a bright sky. |

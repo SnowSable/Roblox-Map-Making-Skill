@@ -1,0 +1,321 @@
+{
+ "name": "10 Glacier crossing",
+ "brief": "Suspension crossing, exposed rock, sheltered snow and ice-fed plunge pool",
+ "failure": "Flat white mask, hangers missing the deck or a sealed stream",
+ "quality": "high",
+ "seed": 820,
+ "rig": {
+  "height": 7.35,
+  "width": 3.3,
+  "grade": 0.36
+ },
+ "profile": "desktop",
+ "evidence": [
+  "P0094",
+  "P0097",
+  "P0102",
+  "P0043"
+ ],
+ "views": [
+  {
+   "name": "Approach",
+   "eye": [
+    0,
+    5.4,
+    30
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Choice",
+   "eye": [
+    0.0,
+    5.35,
+    7.0
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Arrival",
+   "eye": [
+    0,
+    5.2,
+    -12
+   ],
+   "target": [
+    0,
+    5,
+    -23
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Reverse",
+   "eye": [
+    0,
+    5,
+    -13
+   ],
+   "target": [
+    0,
+    3,
+    30
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Overview",
+   "eye": [
+    57,
+    64,
+    76
+   ],
+   "target": [
+    0,
+    7,
+    0
+   ],
+   "fov": 66
+  },
+  {
+   "name": "Underside",
+   "eye": [
+    4,
+    -6.3,
+    4
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ],
+   "fov": 70
+  }
+ ],
+ "operations": [
+  {
+   "id": "Box0",
+   "type": "box",
+   "at": [
+    0,
+    0,
+    26
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -4.5,
+     0
+    ],
+    "sz": [
+     68,
+     9,
+     24
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Box1",
+   "type": "box",
+   "at": [
+    0,
+    0,
+    -26
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -4.5,
+     0
+    ],
+    "sz": [
+     68,
+     9,
+     24
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water2",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      -38,
+      -7,
+      0
+     ],
+     [
+      0,
+      -7,
+      0
+     ],
+     [
+      38,
+      -7.5,
+      2
+     ]
+    ],
+    "width": 24
+   }
+  },
+  {
+   "id": "Span3",
+   "type": "span",
+   "at": [
+    0,
+    -8,
+    0
+   ],
+   "yaw": 90,
+   "params": {
+    "system": "suspension",
+    "height": 8,
+    "length": 31,
+    "banks": [
+     -1,
+     0.1
+    ]
+   }
+  },
+  {
+   "id": "Route4",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      0,
+      0,
+      30
+     ],
+     [
+      0,
+      0,
+      15.5
+     ]
+    ]
+   }
+  },
+  {
+   "id": "Route5",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      0,
+      0,
+      -15.5
+     ],
+     [
+      0,
+      0,
+      -23
+     ]
+    ]
+   }
+  },
+  {
+   "id": "Bank6",
+   "type": "bank",
+   "at": [
+    -25,
+    -9,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 15,
+    "d": 35,
+    "h": 19,
+    "kind": "ice",
+    "snow": true
+   }
+  },
+  {
+   "id": "Bank7",
+   "type": "bank",
+   "at": [
+    25,
+    -9,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 15,
+    "d": 35,
+    "h": 19,
+    "kind": "ice",
+    "snow": true
+   }
+  },
+  {
+   "id": "Water8",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      -24,
+      6,
+      0
+     ],
+     [
+      -16,
+      -6.9,
+      0
+     ]
+    ],
+    "width": 5
+   }
+  }
+ ]
+}

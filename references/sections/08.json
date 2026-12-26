@@ -1,0 +1,226 @@
+{
+ "name": "08 Glasshouse district",
+ "brief": "Modern lobby, elevated walk, industrial greenhouse and tall glazed facade",
+ "failure": "Repetitive unoccupied floors, glass sorting problems, stream pop",
+ "quality": "high",
+ "seed": 818,
+ "rig": {
+  "height": 7.35,
+  "width": 3.3,
+  "grade": 0.36
+ },
+ "profile": "desktop",
+ "evidence": [
+  "P0181",
+  "P0200"
+ ],
+ "views": [
+  {
+   "name": "Approach",
+   "eye": [
+    0,
+    5.4,
+    30
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Choice",
+   "eye": [
+    0.0,
+    5.35,
+    7.0
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Arrival",
+   "eye": [
+    0,
+    5.2,
+    -12
+   ],
+   "target": [
+    0,
+    5,
+    -23
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Reverse",
+   "eye": [
+    0,
+    5,
+    -13
+   ],
+   "target": [
+    0,
+    3,
+    30
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Overview",
+   "eye": [
+    57,
+    64,
+    76
+   ],
+   "target": [
+    0,
+    7,
+    0
+   ],
+   "fov": 66
+  },
+  {
+   "name": "Underside",
+   "eye": [
+    4,
+    1.7,
+    11
+   ],
+   "target": [
+    0,
+    11,
+    7
+   ],
+   "fov": 70
+  }
+ ],
+ "operations": [
+  {
+   "id": "Box0",
+   "type": "box",
+   "at": [
+    0,
+    -0.08,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.0,
+     0
+    ],
+    "sz": [
+     74,
+     2,
+     82
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Route1",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      0,
+      0,
+      30
+     ],
+     [
+      0,
+      0,
+      -16
+     ]
+    ],
+    "wet": false
+   }
+  },
+  {
+   "id": "Room2",
+   "type": "room",
+   "at": [
+    -20,
+    0,
+    0
+   ],
+   "yaw": 90,
+   "params": {
+    "style": "glass",
+    "d": 14,
+    "w": 26,
+    "h": 15
+   }
+  },
+  {
+   "id": "Room3",
+   "type": "room",
+   "at": [
+    20,
+    0,
+    0
+   ],
+   "yaw": -90,
+   "params": {
+    "style": "glass",
+    "d": 14,
+    "w": 26,
+    "h": 15
+   }
+  },
+  {
+   "id": "Span4",
+   "type": "span",
+   "at": [
+    0,
+    0,
+    7
+   ],
+   "yaw": 0,
+   "params": {
+    "system": "beam",
+    "length": 20,
+    "height": 11
+   }
+  },
+  {
+   "id": "Room5",
+   "type": "room",
+   "at": [
+    0,
+    0,
+    -24
+   ],
+   "yaw": 0,
+   "params": {
+    "style": "glass",
+    "use": "books",
+    "h": 10,
+    "color": [
+     222,
+     195,
+     155
+    ]
+   }
+  }
+ ]
+}

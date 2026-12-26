@@ -1,5 +1,18 @@
 # KyronixStudiosMaps — Prompt pack
 
+## High construction
+
+- /high Build a riverside bindery in a former dye works. Study a working sluice, cloth take-up, timber trusses and the wet paving edge independently. Use the real photo fieldbook. Test the threshold from both directions and inspect below the overhang. Carry dimensional grass through every planted bank.
+- /studhigh Build a terraced orchard station with a cable return wheel. Fit the wheel and carrier before repeating. Keep the queue clear and stepped grass on every planted ledge, including the distant rim.
+
+## Beyond the example library
+
+/high Build a storm-powered archive inside a cracked glacier. Follow a meltwater channel to a turbine hall, then return over a transparent bridge. Keep both floors playable. Show how the structure is suspended.
+
+/studlow Design a traveling market on a giant walking loom. Leave a wide trading deck and two routes between the cloth rolls. Make it readable from the ground and from the upper walkway.
+
+Use [the design workflow](references/universal.md) for both requests.
+
 ## Map quality
 
 /high Build a small town. Keep the same layout, cameras and gameplay routes when switching to Medium, Low or Slop. Only generate the mode I request. See [quality modes](README.md).

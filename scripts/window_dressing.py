@@ -89,7 +89,7 @@ def dress(target, o, idx, x, y, z, w, h, tier, use="house", real=True, axis="x",
         )
         top = 0.59 if style == "cafe" else 0.995
         box("Rail", metal, 0, top, 0.34, 1.048, 0.017, 0.044)
-        folds = 28 if full else 10
+        folds = 18 if full else 10
         for s in [-1, 1]:
             if full:
                 for j in range(6):
@@ -119,10 +119,21 @@ def dress(target, o, idx, x, y, z, w, h, tier, use="house", real=True, axis="x",
                 return (
                     s * (0.495 - span * t),
                     top * (1 - 0.966 * f) + f * f * (0.008 * wave + rip),
-                    0.34 + 0.079 * wave + 0.032 * sin(f * pi),
+                    0.34 + 0.079 * wave * min(1,6*f) + 0.032 * sin(f * pi),
                 )
 
-            for i in range(folds):
+            if full:
+                from fabric_build import sheet
+                thickness = .012 if cloth == "Voile" else .028 if style == "velvet" else .018
+                repeat = 1.6 if cloth == "Voile" else 2.5
+                sheet(k, cloth, folds, 6, point,
+                      lambda i,j:(0,0,thickness*(1.55 if j==6 else 1)),
+                      lambda i,j:(w*.52*i/folds/repeat,h*top*j/6/repeat),
+                      lambda i,j:tint(col, .83 if j==5 else .97+.035*cos(phase+i)),
+                      lambda i,j:(style=="torn" and j>=4 and i%7==0) or
+                                 (style=="lace" and j==4 and i%2==1),
+                      flip=s>0,thickness=thickness/repeat)
+            for i in range(0 if full else folds):
                 for j in range(6):
                     if style == "torn" and j >= 4 and i % 7 == 0:
                         continue
@@ -253,8 +264,19 @@ def dress(target, o, idx, x, y, z, w, h, tier, use="house", real=True, axis="x",
                 return x + a * w, y + b * h, z + direction * c
             return x + direction * c, y + b * h, z - a * w
 
-        for tri, _, color in faces:
-            target.face(role, color, *(world(p) for p in (tri if direction == 1 else tri[::-1])))
+        for index,(tri, normal, color) in enumerate(faces):
+            points = tuple(world(p) for p in (tri if direction == 1 else tri[::-1]))
+            target.face(role, color, *points)
+            if role in ("Fabric","Voile"):
+                if k.uv.get(role):
+                    tex = k.uv[role][3*index:3*index+3]
+                    target.uv[role].extend(tex if direction == 1 else tex[::-1])
+                else:
+                    # Roller blinds include end faces and can share a batch with sewn curtains.
+                    drop = max(range(3),key=lambda a:abs(normal[a]))
+                    tex = [(u*w/2.5 if drop!=0 else t/2.5, -v*h/2.5 if drop!=1 else t/2.5)
+                           for u,v,t in tri]
+                    target.uv[role].extend(tex if direction == 1 else tex[::-1])
     if lit and room == "shallow":
         if not hasattr(target, "windowLights"):
             target.windowLights = []

@@ -45,7 +45,7 @@ return function(world, data, environment, useFixturePool, galaxyIds, reducedEffe
 				p:SetAttribute("KyronixSlab", true)
 			end
 			p.Size = vec(row.size)
-			p.CFrame = CFrame.new(vec(row.base) + Vector3.yAxis * p.Size.Y / 2) * CFrame.Angles(0, math.rad(row.yaw), 0)
+			p.CFrame = CFrame.new(vec(row.base) + Vector3.yAxis * p.Size.Y / 2) * CFrame.Angles(0, math.rad(row.yaw), 0) * CFrame.Angles(0, 0, math.rad(row.slope or 0))
 			p.Anchored = true
 			p.Transparency = 1
 			p.CastShadow = false
@@ -56,12 +56,16 @@ return function(world, data, environment, useFixturePool, galaxyIds, reducedEffe
 		v.Anchored = true
 		v.CanCollide = surface(v.Name) ~= nil
 		v.CanTouch = false
+		if v.Name:match("^Grass") then
+			v.CanCollide = false
+			v.CanQuery = false
+		end
 		if not v.CanCollide then
 			v:SetAttribute("MapNeverTouch", true)
 		end
 		if
 			v:IsA("MeshPart")
-			and (v.Name:find("__Foliage") or v.Name:find("Glass") or v.Name:find("__Voile") or v.Name:find("__Slat"))
+			and (v.Name:find("__Foliage") or v.Name:find("__Sprig") or v.Name:find("__Shingle") or v.Name:find("Glass") or v.Name:find("__Voile") or v.Name:find("__Slat"))
 		then
 			if not v.DoubleSided then
 				local ok = pcall(function()
@@ -236,19 +240,45 @@ return function(world, data, environment, useFixturePool, galaxyIds, reducedEffe
 	-- Optional reviewed SurfaceAppearance templates, named by finish key.
 	-- Never replace an existing user-authored material.
 	local library = script.Parent:FindFirstChild("MapSurfaces")
-	local missing, seen = {}, {}
+	local missing, seen, unchecked = {}, {}, {}
+	local metallic = {}
+	for _, finish in ipairs(data.metalFinishes or {}) do
+		metallic[finish] = true
+	end
+	local function assetNumber(value)
+		local raw = tostring(value or "")
+		return raw:match("^rbxassetid://(%d+)$") or raw:match("[?&]id=(%d+)") or raw:match("^(%d+)$")
+	end
 	for _, part in ipairs(parts) do
-		local key = data.surfaces and data.surfaces[part.Name]
+		local original = part.Name:gsub("_Studio%d+$", "")
+		local key = data.surfaces and (data.surfaces[part.Name] or data.surfaces[original])
 		if key and part:IsA("MeshPart") then
-			seen[part.Name] = true
+			seen[original] = true
 			local mat = part:FindFirstChildOfClass("SurfaceAppearance")
 			local source = library and library:FindFirstChild(key)
 			if not mat and source and source:IsA("SurfaceAppearance") then
 				mat = source:Clone()
 				mat.Parent = part
 			end
-			if not mat or mat.ColorMap == "" or mat.NormalMap == "" or mat.RoughnessMap == "" then
-				table.insert(missing, part.Name .. " -> " .. key)
+			local ids = (data.materialIds or {})[key] or {}
+			local channels = {color = "ColorMap", normal = "NormalMap", roughness = "RoughnessMap"}
+			if metallic[key] or ids.metalness then
+				channels.metalness = "MetalnessMap"
+			end
+			for channel, property in pairs(channels) do
+				local actual = mat and mat[property]
+				local expected = ids[channel]
+				if not expected and source and source:IsA("SurfaceAppearance") then
+					expected = source[property]
+				end
+				local label = part.Name .. " -> " .. key .. "." .. channel
+				if not actual or actual == "" then
+					table.insert(missing, label)
+				elseif not assetNumber(expected) then
+					table.insert(unchecked, label)
+				elseif assetNumber(actual) ~= assetNumber(expected) then
+					table.insert(missing, label .. " differs from approved asset")
+				end
 			end
 		end
 	end
@@ -258,6 +288,12 @@ return function(world, data, environment, useFixturePool, galaxyIds, reducedEffe
 		end
 	end
 	audit.missingSurfaces = missing
+	audit.unverifiedSurfaceIds = unchecked
+	audit.surfaceIdsMatch = #unchecked == 0 and #missing == 0 and next(seen) ~= nil
+	audit.needsNormalOrientationCheck = true
+	if #unchecked > 0 then
+		warn("Supply approved materialIds or MapSurfaces for identity checks", #unchecked)
+	end
 	if #missing > 0 then
 		warn("Review surfaces.json and imported materials", missing)
 	end

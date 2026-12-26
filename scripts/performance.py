@@ -158,7 +158,7 @@ def batch(kit, styles, roles):
     destinations = {}
     joined = {}
     for role in list(kit.groups):
-        if "Leaf" in role or role in ("EntryGlass","Paper","Shade","LampGlass","Bulb","Rib","Iron","DoorFrame","DoorSteel") or role in special or role.startswith("Grass") or role in kit.textures:
+        if "Leaf" in role or role in ("EntryGlass","Paper","Shade","LampGlass","Bulb","Rib","Iron","DoorFrame","DoorSteel") or role in special or role.startswith("Grass") or role in kit.textures or getattr(kit,"uv",{}).get(role):
             continue
         tile = styles.get(role, roles.get(role))
         key = (
@@ -182,7 +182,7 @@ def batch(kit, styles, roles):
                 "Eave",
             ),
         )
-        if role in ("Molding", "Roof"):
+        if role in ("Molding", "Roof", "Shingle", "Ridge", "Plank", "Fold", "Vent", "Paver", "EdgeTrim") or role.startswith("Form_"):
             continue
         dst = destinations.setdefault(key, role)
         if role == dst:

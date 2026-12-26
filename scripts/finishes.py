@@ -113,11 +113,13 @@ def tangents(doc, data, kit, attached):
         t /= np.maximum(1e-15, np.linalg.norm(t, axis=1, keepdims=True))
         w = np.where(np.sum(np.cross(normals, t) * second, axis=1) < 0, -1, 1)
         frames = np.repeat(np.column_stack((t, w)), 3, axis=0)
-        if getattr(kit,"ground_normals",None) and name.split("_")[0]=="Ground":
-            smooth = np.asarray([kit.ground_normals[p] for tri,_,_ in kit.groups[name] for p in tri])
+        if (getattr(kit,"ground_normals",None) and name.split("_")[0]=="Ground") or hasattr(kit,"range_normals"):
+            smooth = np.asarray([kit.display_normal(name,p,n) for tri,n,_ in kit.groups[name] for p in tri],float)
+            smooth /= np.maximum(1e-15,np.linalg.norm(smooth,axis=1,keepdims=True))
             tangent=frames[:,:3]
             tangent -= (tangent*smooth).sum(axis=1,keepdims=True)*smooth
             tangent /= np.maximum(1e-15,np.linalg.norm(tangent,axis=1,keepdims=True))
+            frames[:,3]=np.where((np.cross(smooth,tangent)*np.repeat(second,3,axis=0)).sum(1)<0,-1,1)
         raw = frames.astype("<f4").tobytes()
         mesh["primitives"][0]["attributes"]["TANGENT"] = len(doc["accessors"])
         doc["accessors"].append(

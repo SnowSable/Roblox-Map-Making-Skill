@@ -6,12 +6,13 @@ import math
 import struct
 from io import BytesIO
 
-import finishes, relief, map_vault
+import finishes, relief, map_vault, field_materials
 import numpy as np
 from PIL import Image
 
 ROLES = {
     **relief.TILES,
+    **field_materials.ROLES,
     "Ground": "moss",
     "Outcrop": "granite",
     "Paving": "stone",
@@ -91,12 +92,17 @@ ARCH = {
 
 
 def bake_size(kind, requested):
+    if kind in field_materials.SPAN:return requested
     if kind in relief.SPAN or kind in set(ARCH.values()) | {"boards"}:
         return requested
     return min(requested, 512)
 
 
+import functools
+
+@functools.lru_cache(maxsize=56)
 def bake(kind, size=512):
+    if kind in field_materials.SPAN:return field_materials.tile(kind,size,encode)
     import galaxy_geo
     if kind in galaxy_geo.TILES:return galaxy_geo.tile(kind,bake_size(kind,size),encode)
     if kind=="wash_sand":
@@ -175,23 +181,53 @@ def pack(doc, data):
     )
 
 
-def export(kit, folder, bank, styles, limit=19000, resolution=512):
+def repeat_span(tile):
+    return {**relief.SPAN,**field_materials.SPAN,"cedar":5.5,"lacquer":6,"bronze":3,
+            "granite":4,"wash_sand":27,"slate":8,"stucco":7}.get(tile,9)
+
+def texture_budget(tile,ceiling,plan):
+    if not plan:return ceiling
+    # Keep one resolution per finish across all assets in the build.
+    size=plan.get("sizes",{}).get(tile)
+    if size is not None:
+        if size not in (128,256,512,1024,2048): raise ValueError("Invalid finish resolution")
+        return min(size,ceiling)
+    if "distance" in plan:
+        distance=float(plan["distance"])
+        if distance<=0 or not 1<float(plan.get("fov",65))<170:raise ValueError("Check texture camera")
+        target=plan.get("screenWidth",1600)/(2*distance*math.tan(math.radians(plan.get("fov",65))/2))
+    else:target=plan.get("targetPixelsPerStud",128)
+    if target<=0:raise ValueError("Texture density must be positive")
+    budget=ceiling if tile in plan.get("priority",[]) else min(ceiling,512)
+    return min(budget,2**max(7,math.ceil(math.log2(target*repeat_span(tile)))))
+
+def export(kit, folder, bank, styles, limit=19000, resolution=512, density=None, cavity=None):
+    # Preserve the source spray quadrant and grain direction. This also corrects
+    # the hidden end caps of thick leaves and the long thin sides of folded blades.
+    from surface_mapping import condition
+    for key in ('Wood','Foliage','GrassGrowth'):
+        if kit.uv.get(key) and kit.groups.get(key) and key in kit.textures:
+            condition(kit.groups[key],kit.uv[key],None if key=='Foliage' else 0)
     # Split before serializing so each chunk retains the original UV range and semantic group.
     split = {}
     for key, faces in list(kit.groups.items()):
         if not faces:
             continue
-        if len(faces) > limit:
-            for i in range(limit, len(faces), limit):
-                name = f"{key}_{i // limit}"
-                kit.groups[name] = faces[i : i + limit]
+        # Split the workshop's generated rocks on complete closed groups.
+        period = {'Crag': 768, 'CragPebble': 72}.get(key, 1)
+        batch_limit = (limit // period) * period if limit >= period and len(faces)%period==0 else limit
+        if len(faces) > batch_limit:
+            for i in range(batch_limit, len(faces), batch_limit):
+                name = f"{key}_{i // batch_limit}"
+                kit.groups[name] = faces[i : i + batch_limit]
                 split[name] = key
-                if key in kit.textures:
-                    kit.uv[name] = kit.uv[key][i * 3 : (i + limit) * 3]
-                    kit.textures[name] = kit.textures[key]
-            del faces[limit:]
-            if key in kit.textures:
-                del kit.uv[key][limit * 3 :]
+                if kit.uv.get(key):
+                    kit.uv[name] = kit.uv[key][i * 3 : (i + batch_limit) * 3]
+                if key in kit.textures:kit.textures[name] = kit.textures[key]
+            del faces[batch_limit:]
+            if kit.uv.get(key):
+                del kit.uv[key][batch_limit * 3 :]
+    ceiling=resolution
     attached = {}
     for name, faces in kit.groups.items():
         role = split.get(name, name)
@@ -200,6 +236,7 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
         tile = styles.get(role,default)
         if not tile or name in kit.textures:
             continue
+        resolution=texture_budget(tile,ceiling,density)
         if tile not in bank:
             paths = [
                 map_vault.optional(f"Finishes/{resolution}/{tile}_{channel}.png")
@@ -221,6 +258,14 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
                     raise ValueError("vault texture dimensions")
             else:
                 bank[tile] = bake(tile, resolution)
+            if cavity is not None and tile in ('ashlar','cobble','oak','slate_face'):
+                if not 0<=cavity<=1:raise ValueError('Cavity strength outside 0..1')
+                # Converging tangent normals locate concave marks. Flat faces remain white.
+                n=np.asarray(Image.open(BytesIO(bank[tile][1])).convert('RGB'),float)/127.5-1
+                bend=(np.roll(n[...,0],1,1)-np.roll(n[...,0],-1,1)+np.roll(n[...,1],-1,0)-np.roll(n[...,1],1,0))
+                packed=np.array(Image.open(BytesIO(bank[tile][2])).convert('RGB'))
+                packed[...,0]=np.minimum(packed[...,0],255-np.minimum(85,np.maximum(0,bend-.025)*110))
+                bank[tile][2]=encode(packed)
             for suffix, png in zip(("color", "normal", "orm"), bank[tile]):
                 (folder / f"{tile}_{suffix}.png").write_bytes(png)
             orm = Image.open(BytesIO(bank[tile][2]))
@@ -229,13 +274,16 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
         kit.textures[name] = bank[tile][0]
         attached[name] = tile
         uv = kit.uv[name]
+        if uv:
+            if len(uv)!=3*len(faces):raise ValueError("UV count mismatch for "+name)
+            continue
         for pts, n, _ in faces:
             drop = max(range(3), key=lambda i: abs(n[i]))
             for x, y, z in pts:
                 u, v = z if drop == 0 else x, -z if drop == 1 else -y
                 if (role in ("Post", "Pillar", "Pilaster", "Shutter","DoorFrame") or role.endswith("_Wood")) and drop != 1:
                     u, v = -v, u
-                if role == "Roof" and drop == 1 and abs(n[0]) > abs(n[2]):
+                if role in ("Roof","Shingle") and drop == 1 and abs(n[0]) > abs(n[2]):
                     u, v = v, u
                 if role == "Molding" and drop != 1:
                     lo = min(p[1] for p in pts)
@@ -243,7 +291,7 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
                     uv.append((u / 6, (hi - y) / max(hi - lo, 0.001)))
                 else:
                     span = {
-                        **relief.SPAN,
+                        **relief.SPAN, **field_materials.SPAN,
                         "cedar": 5.5,
                         "lacquer": 6,
                         "bronze": 3,
@@ -285,14 +333,22 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
         for name,png in kit.textures.items():
             if png is bank["square_stud"][0]:
                 attached[name]="square_stud"
+    if "route_studs" in bank:
+        attached.update({name:"route_studs" for name,png in kit.textures.items() if png is bank["route_studs"][0]})
+    if "live_blade" in bank:
+        attached.update({name:"live_blade" for name,png in kit.textures.items() if png is bank["live_blade"][0]})
+    kit.reuse_images=True
+    # A shared byte payload may have different physical meanings. Keep incompatible uses distinct.
+    kit.tile_policy={name:(repeat_span(tile),'srgb','repeat') for name,tile in attached.items()}
     doc, data = read_glb(kit.glb())
     kit.finish_keys = dict(attached)
+    kit.source_roles = split
     finishes.tangents(doc, data, kit, attached)
     indices = {}
     for mat in doc["materials"]:
         name = mat["name"]
         role = split.get(name, name)
-        if role in ("Sage", "Reed", "Shingle","Skyline","Snow","Roof", "Arch", "Ground", "Water", "Foam", "CurbSide", "Falls", "Foliage"):
+        if role in ("Sage", "Sprig", "Reed", "Shingle","Skyline","Snow","Roof", "Arch", "Ground", "Water", "Foam", "CurbSide", "Falls", "Foliage"):
             mat["doubleSided"] = True
         if role in ("Pulse","Orbit","StarFalls","CosmicMetal","Inlay") or role.startswith("Ground"):
             mat["doubleSided"]=True
@@ -303,7 +359,9 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
             mat["emissiveTexture"]=dict(mat["pbrMetallicRoughness"]["baseColorTexture"])
             strength=1 if role=="OrbSun" else .38 if role in ("OrbLava","OrbShattered") else .12
             mat["emissiveFactor"]=[strength]*3
-        if role in ("Glow", "Foam"):
+        if role=="Form_backlight":
+            mat["emissiveFactor"]=[1,.74,.39]
+        if role=="Glow":
             mat["emissiveFactor"] = [1, 0.54, 0.18] if role == "Glow" else [0.14, 0.19, 0.2]
         if role in (
             "SandLine",
@@ -333,7 +391,7 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
             if role in ("Shade","Bulb"):
                 c=kit.groups[name][0][2]
                 mat["emissiveFactor"]=[(v/255)**2*(1 if role=="Bulb" else .59) for v in c]
-            if role=="Paper":
+            if role=="Paper" and "baseColorTexture" in mat["pbrMetallicRoughness"]:
                 mat["emissiveTexture"]=dict(mat["pbrMetallicRoughness"]["baseColorTexture"])
                 mat["emissiveFactor"]=[.88,.72,.51]
         if role in ("EntryGlass","LampGlass") or role.endswith("_Glass"):
@@ -345,9 +403,12 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
                 roughnessFactor=rough, metallicFactor=metal, baseColorFactor=[1, 1, 1, alpha]
             )
             mat["alphaMode"] = "BLEND"
+        if attached.get(name)=="glazing":
+            mat.update(doubleSided=True,alphaMode="BLEND")
+            mat["pbrMetallicRoughness"].update(metallicFactor=0,baseColorFactor=[1,1,1,0.46])
         if role == "Water" and attached.get(name)!="square_stud":
             mat["pbrMetallicRoughness"].update(
-                roughnessFactor=0.063, metallicFactor=0.68, baseColorFactor=[1, 1, 1, 0.85]
+                roughnessFactor=0.063, metallicFactor=0.0, baseColorFactor=[1, 1, 1, 0.85]
             )
             mat["alphaMode"] = "BLEND"
         if name not in attached:
@@ -374,6 +435,11 @@ def export(kit, folder, bank, styles, limit=19000, resolution=512):
         mat["pbrMetallicRoughness"].update(
             metallicRoughnessTexture={"index": orm}, metallicFactor=1, roughnessFactor=1
         )
+        if cavity is not None and tile in ('ashlar','cobble','oak','slate_face'):
+            mat['occlusionTexture']=dict(index=orm,strength=cavity)
+        elif tile in field_materials.mineral.SPAN:
+            mat['occlusionTexture']=dict(index=orm,strength=.62)
+        if tile in ("flow","glazing"):mat["pbrMetallicRoughness"]["metallicFactor"]=0
     return pack(doc, data)
 
 

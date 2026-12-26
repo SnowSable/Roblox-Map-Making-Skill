@@ -140,6 +140,8 @@ def dress(brief):
         if group["type"] in activity.USES and group["type"] not in STORIES:
             out.append(dict(kind="dressing", use=group["type"], id=f"story{j}",x=x,z=z,yaw=math.degrees(a),seed=brief.get("seed",7)+j,repair=group.get("repair",False)))
             continue
+        if group["type"] not in STORIES:
+            raise ValueError("Unrecognised activity "+group["type"]+". Define its equipment, support and clear working space using form parts or custom assets.")
         for i, (kind, u, v) in enumerate(STORIES[group["type"]]):
             out.append(
                 dict(

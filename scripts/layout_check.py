@@ -47,10 +47,20 @@ class Box:
     @classmethod
     def read(cls, row):
         check_keys(
-            row, ["id", "base", "size"], ["yaw", "group", "solid", "visible", "supportY", "triangles"]
+            row, ["id", "base", "size"], ["yaw", "group", "solid", "visible", "supportY", "triangles", "walkable", "slope"]
         )
         a = math.radians(number(row.get("yaw", 0)))
-        for field in ("solid", "visible"):
+        slope = abs(math.radians(number(row.get("slope", 0))))
+        if slope >= math.pi/2:raise ValueError("invalid slope")
+        # Conservative extent in the yaw frame. Use route_review for exact floor contact.
+        centre = vector(row["base"])
+        size = vector(row["size"], True)
+        if slope:
+            w,h,d = size
+            co,si = math.cos(slope),math.sin(slope)
+            size = (w*co+h*si,h*co+w*si,d)
+            centre = (centre[0],centre[1]+(h-size[1])/2,centre[2])
+        for field in ("solid", "visible", "walkable"):
             if not isinstance(row.get(field, True), bool):
                 raise ValueError(f"{field} must be true or false")
         group = row.get("group", "")
@@ -58,8 +68,8 @@ class Box:
             raise ValueError("group must be a string")
         return cls(
             row["id"],
-            vector(row["base"]),
-            vector(row["size"], True),
+            centre,
+            size,
             ((math.cos(a), -math.sin(a)), (math.sin(a), math.cos(a))),
             group,
             row.get("solid", True),

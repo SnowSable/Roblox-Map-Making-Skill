@@ -14,6 +14,9 @@ PALETTES = {
 }
 
 
+import mineral
+for _k,_v in mineral.FAMILIES.items():PALETTES.setdefault(_k,_v[0])
+
 def mesh(spec, tier, stud, far):
     kind = spec["kind"]
     wall = kind in ("canyonWall", "rockWall", "ridge", "cliff")
@@ -107,6 +110,11 @@ def mesh(spec, tier, stud, far):
                     )
         return k
 
+    if level == 3:
+        from surface_mapping import condition
+        _strata(k, spec, rgb, w, d, h, stops, wall, rng)
+        condition(k.groups['Outcrop'],k.uv['Outcrop'],8,spec.get('scale',1))
+        return k
     sides = (16, 36, 72)[level - 1]
     phase = rng.random() * math.tau
 
@@ -207,4 +215,206 @@ def mesh(spec, tier, stud, far):
                 k.face("Outcrop", c, foot[m - 1], cap[m - 1], cap[m], foot[m])
             k.face("Outcrop", tint(c, 1.17), *reversed(cap))
             k.face("Outcrop", c, *foot)
+    return k
+
+def skyline(k, x, z, r, h, col, j, rng, spec):
+    """Three eroded silhouettes share the valley skyline and a local snow line."""
+    family = j % 3
+    n = (11, 15, 13)[family]
+    phase = rng.uniform(0, math.tau)
+    crest = (.07, .35, .56)[family]
+    radius = r * rng.uniform(.19, .29)
+    angle = math.atan2(z, x)
+    direction = math.cos(angle), math.sin(angle)
+    edge = []
+    for index in range(n):
+        a = index * math.tau / n
+        scale = rng.uniform(.79, 1.14)
+        u = radius * math.cos(a) * scale
+        v = radius * math.sin(a) * scale * (.48, .65, .86)[family]
+        edge.append((u, v, .13*math.sin(5*a + phase) + .08*math.cos(3*a)))
+    last = None
+    for t, width in ((0, 1), (.43, .7), (.72, .28 + crest*.61), (1, crest)):
+        rim = []
+        for u, v, wave in edge:
+            a = width*u + .17*radius*t*math.cos(phase)
+            b = width*v + .13*radius*t*math.sin(phase)
+            y = -9 + (h+9)*t*(1 + wave*(.29 + .56*t))
+            rim.append((x-a*direction[1]+b*direction[0], y, z+a*direction[0]+b*direction[1]))
+        if last:
+            snow = spec.get('snow', True) and t == 1 and h > .29*r
+            group = 'Snow' if snow else 'Skyline'
+            for i in range(n):
+                k.face(group, tint((224,233,244) if snow else col, rng.uniform(.88,1.07)),
+                       last[i-1], last[i], rim[i], rim[i-1])
+        else:
+            for i in range(n):
+                k.face('Skyline', col, (x,-9,z), rim[i], rim[i-1])
+        last = rim
+    center = tuple(sum(c)/n for c in zip(*last))
+    for i in range(n):
+        k.face(group, (224,233,244) if snow else col, center, last[i-1], last[i])
+
+
+def is_stack(o):
+    """Recognise declared geology and legacy rock lofts on a scree scatter."""
+    if o.get("kind") != "form":
+        return False
+    ops = {p["op"] for p in o.get("parts", ())}
+    return "loft" in ops and ("geology" in o or (ops == {"loft","scatter"} and o.get("mounted",False)))
+
+
+def source(o):
+    """Toe radii in local space. Loft ring dimensions are radii, not diameters."""
+    if is_stack(o):
+        row = min((p['rings'][0] for p in o['parts'] if p['op'] == 'loft'), key=lambda r: r[0])
+        return row[1], row[2], 2
+    wall = o["kind"] in ("canyonWall", "cliff", "ridge", "rockWall")
+    return o.get("width", 72 if wall else 26)/2, o.get("depth", 24 if wall else 22)/2, 4 if wall else 2
+
+
+def fit(k, spec, land):
+    """Seat local vertices on actual support triangles after yaw, scale and placement."""
+    from botanical import EXTRA_TREES
+    tree = spec['kind'] in {'tree','garden','golden','pine','woodland','orchard','sakura', *EXTRA_TREES}
+    stack = is_stack(spec)
+    if not (tree or stack or spec['kind'] in KINDS):
+        return
+    if tree and (not spec.get('roots',True) or spec.get('mounted')):
+        return
+    yaw, scale = math.radians(spec.get("yaw", 0)), spec.get("scale", 1)
+    c, s = math.cos(yaw), math.sin(yaw)
+    def world(x, z):
+        return (spec['x'] + (x*c+z*s)*scale, spec['z'] + (z*c-x*s)*scale)
+    def soil(x, z):
+        return (land.height(*world(x,z))-spec['y'])/scale
+    if tree:
+        height = spec.get('height',24)
+        labels = ['Wood','Bark','RootFlare']
+        span = height*.085
+    else:
+        labels = ['Form_shell','Form_frame','Form_trim'] if stack else ['Outcrop']
+        span = max(1, spec.get('height',28)*.14)
+    for name in labels:
+        if name not in k.groups:
+            continue
+        verts = {}
+        def vertex(p):
+            if p in verts:
+                return verts[p]
+            x, y, z = p
+            if y > span:
+                return p
+            dy = soil(x,z)
+            if tree:
+                # Warp the collar, root fans and buried tips together. The crown stays rigid.
+                y += dy * (1-min(1, max(0, y/span))**2)
+                if name == 'RootFlare':
+                    y -= max(0, .12*math.hypot(x,z) - .06*span)
+            elif stack and name=='Form_frame':
+                y += dy-.12
+            elif y <= 1e-6:
+                y = min(y, dy-.14)
+            verts[p] = (x,y,z)
+            return verts[p]
+        previous, k.groups[name] = k.groups[name], []
+        for tri, normal, color in previous:
+            k.face(name,color,*map(vertex,tri))
+
+
+def _strata(k, spec, rgb, w, d, h, stops, wall, rng):
+    """Build beds in a tilted world datum. The same horizon crosses separate bluffs."""
+    kind = spec["kind"]
+    x0,y0,z0 = (spec.get(axis,0) for axis in 'xyz')
+    scale, yaw = spec.get('scale',1), math.radians(spec.get('yaw',0))
+    c, s = math.cos(yaw), math.sin(yaw)
+    pitch = spec.get('bedPitch', 6.25)
+    if not math.isfinite(pitch) or pitch <= 0:
+        raise ValueError("bedPitch must be positive")
+    if h*scale/pitch > 42:
+        raise ValueError("Use a larger bedPitch for this outcrop")
+    def datum(x, z):
+        return .014*x + .023*z + .33*math.sin(.052*x+.035*z)
+    bed = datum(x0,z0)
+    first = math.floor((y0-bed)/pitch)
+    phases = [rng.uniform(0,math.tau) for _ in range(3)]
+    n = 52 if wall else 40
+    shape = []
+    for i in range(n):
+        a = math.tau*i/n
+        def power(v):
+            return math.copysign(abs(v)**(.48 if wall else .76), v)
+        u, v = power(math.cos(a)), power(math.sin(a))
+        joint = .5+.5*math.cos(9*a+phases[1]+.4*math.sin(5*a))
+        crust = 1+.075*math.sin(3*a+phases[0])+.056*math.cos(6*a+phases[1])-.088*joint**6
+        crown = .03*math.sin(4*a+phases[2]) + .034*math.cos(5*u+phases[0]) - .07*joint**3
+        if kind == "ridge":
+            crown -= .24*abs(u)**2 + .08*math.sin(5*u+phases[2])
+        elif kind == "cliff":
+            crown -= .14*(1+u)*.5
+        elif kind in ("mesa", "butte"):
+            crown *= .33
+        shape.append((u,v,crust,crown,joint))
+    span = (sum(math.hypot((u-shape[i-1][0])*w/2,(v-shape[i-1][1])*d/2)
+                for i,(u,v,*_) in enumerate(shape)))
+    chain = [0]
+    for i,(u,v,*_) in enumerate(shape[1:]):
+        chain.append(chain[-1]+math.hypot((u-shape[i][0])*w/2,(v-shape[i][1])*d/2))
+    def radius(t):
+        for (a,r),(b,q) in zip(stops,stops[1:]):
+            if t <= b:
+                return r+(q-r)*(t-a)/(b-a)
+        return stops[-1][1]
+    horizons = [(0,1,.82)]
+    for idx in range(first+1, first+2+math.ceil(h*scale/pitch)):
+        t = (idx*pitch + bed - y0)/(h*scale)
+        if not .035<t<.9:
+            continue
+        if t < .7*pitch/(h*scale):
+            continue
+        hard = .5 + .5*math.sin(idx*2.405)
+        retreat = .034+.08*hard
+        gap = pitch/(h*scale)
+        horizons.extend([(t-gap*.48, 1-retreat, .83+.12*hard),
+                         (t-gap*.15, 1-retreat*1.09, .73+.14*hard),
+                         (t-gap*.09, 1+retreat*.15, .89+.10*hard),
+                         (t, 1+retreat*.25, 1.12-.08*hard)])
+    horizons.extend([(.94,.98,.89),(.977,1.018,.92),(1,.967,1.15)])
+    last = None
+    def face(color,tri,uv):
+        k.face("Outcrop", color,*tri)
+        k.uv['Outcrop'].extend(uv)
+    def cap(p):
+        return p[0]*scale/8,p[2]*scale/8
+    for t, strength, tone in horizons:
+        points = []
+        r = radius(t)*strength
+        for i,(u,v,crust,crown,joint) in enumerate(shape):
+            variation = crust*(1+.019*math.sin(i*1.9+t*12+phases[1]))
+            x = .5*w*u*((.91+.09*r) if wall else r)*variation
+            z = .5*d*v*r*variation
+            X,Z = x0 + (x*c+z*s)*scale, z0 + (z*c-x*s)*scale
+            bend = (datum(X,Z)-bed)/scale
+            # Limit bedding tilt on very broad, low outcrops and preserve ordered rings.
+            blend = max(0, (t-.60)/.4)
+            y = h*t + max(-.045*h,min(.045*h,bend))*min(1,t*5) + h*crown*blend
+            points.append((x,y,z))
+        for i in range(n):
+            a,b = points[i-1],points[i]
+            if last is None:
+                tri = ((0,0,0),a,b)
+                face(rgb,tri, list(map(cap,tri)))
+            else:
+                u,v = chain[i-1]*scale/8,(chain[i] if i else span)*scale/8
+                def uv(p, along):
+                    return along,-(y0+p[1]*scale)/8
+                h0,l0 = uv(a,u),uv(last[i-1],u)
+                h1,l1 = uv(b,v),uv(last[i],v)
+                hue = tint(rgb, tone*(.99-.13*shape[i][4]**4+rng.uniform(-.025,.035)))
+                face(hue,(last[i-1],a,b), (l0,h0,h1))
+                face(hue,(last[i-1],b,last[i]),(l0,h1,l1))
+        last = points
+    for i in range(n):
+        tri = ((0,h,0),last[i],last[i-1])
+        face(tint(rgb,1.17),tri,list(map(cap,tri)))
     return k

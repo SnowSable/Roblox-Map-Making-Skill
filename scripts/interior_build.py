@@ -21,6 +21,9 @@ def build(o, need, simple):
     wood, edge, cream, accent, gold = PALETTE[c["style"]]
     ink = tone(wood, 0.54)
     p["collision"] = []
+    if (o.get("_depth") == "built" and not o.get("_studTier")
+        and o.get("floorFinish") not in (False,"plain")):
+        k.floorRecess = .069
     simple = simple or c["simple"]
     flat = o.get("flatFacade", False)
     industrial = c["style"] == "industrial"
@@ -33,7 +36,8 @@ def build(o, need, simple):
     def box(role, color, x, y, z, w, h, d, solid=False):
         if min(w, h, d) <= 0:
             raise ValueError("bad " + role + " dimensions")
-        k.box(role, color, point(x, y + h / 2, z), (w, h, d))
+        visual_height = h - (getattr(k,"floorRecess",0) if role == "Floor" else 0)
+        k.box(role, color, point(x, y + visual_height / 2, z), (w, visual_height, d))
         if solid:
             p["collision"].append([role, x, y, z, w, h, d])
 
@@ -55,7 +59,18 @@ def build(o, need, simple):
                     box("Inlay", gold, side, y + 0.009, D / 2, 0.075, 0.012, D - 2 * t)
                 for z in (t, D - t):
                     box("Inlay", gold, W / 2, y + 0.009, z, W - 2 * t, 0.012, 0.075)
+    unified = (not simple and not flat and not o.get("_studTier")
+               and o.get("_tier","high") in ("hero","high") and o.get("_depth","built")!="bake")
+    if unified:
+        import envelope, masonry
+        spec = dict(o)
+        masonry.prepare(spec, False)
+        envelope.build(k,spec,W,D,H,p["walls"],spec.get("wall",cream),wood,edge,p)
+        masonry.veneer(k,spec,W,H*F,D)
+        idx = len(p["windows"])
     for wall in p["walls"]:
+        if unified and wall["outer"]:
+            continue
         xdir = wall["axis"] == "x"
         y = wall["level"] * H
 
@@ -221,6 +236,9 @@ def build(o, need, simple):
     box("Ceiling", cream, W / 2, F * H - 0.48, D / 2, W, 0.48, D, True)
     box("Roof", ink, W / 2, F * H, D / 2, W + 2, 0.59, D + 2)
     box("Fascia", edge, W / 2, F * H + 0.59, D / 2, W + 1.5, 0.18, D + 1.5)
+    if not simple and not o.get("_studTier"):
+        from surface_depth import fitted_roof
+        fitted_roof(k,o,W,D,F*H+.77)
     for l in range(F):
         for j in range(1, ceil(D / 8)):
             z = D * j / ceil(D / 8)
@@ -404,6 +422,9 @@ def build(o, need, simple):
                     p["lamps"].append(
                         dict(at=[x, y + 3, z], color=[0.57, 0.78, 1], power=960, radius=1.7, range=15)
                     )
+                # A fitted dressing already owns the header and both gathered leaves.
+                if getattr(k, "dressings", None) or o.get("glass") == "open":
+                    continue
                 for j in [-1, 1]:
                     for m in range(4):
                         t = a + j * (g["width"] / 2 - 0.4 + 0.21 * m)

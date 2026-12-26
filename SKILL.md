@@ -1,27 +1,46 @@
 ---
 name: kyronixstudiosmaps
 description: >-
-  Use KyronixStudiosMaps to build, dress, review or repair Roblox maps and Blender environments from a brief or reference.
-  Create editable assets, doors, gates and Japanese lanterns with UVs, baking and lag audits.
-  Use /galaxy for galaxy skies and floating islands.
-  Use the Desktop Map Vault for reusable assets, PBR masonry, detailed roads, sky and cloud banks.
-  Recognise map prompts starting with /high, /medium, /low, /slop, /auto, /studhigh, /studmedium, /studlow, /studslop or /zone.
-  Plan house interiors, purpose-built furnishings, taverns, spawn rooms and indoor objectives with level-aware clearance.
-  Includes multi-view concept fitting, adaptive styles, complete buildings, Japanese shrines, arched windows,
-  bushes, shrubs, hedges, curtains, blinds, fanlights, trees, grass, water, Blender payloads and escort routes, R15 and custom playable clearance,
-  precision Blender circles, rings, cylinders and tubes,
-  GLB and Roblox model generation, route and budget checks, and XML map auditing.
+  Build, review or repair Roblox maps and Blender environments from prompts and references using the paired Map Vault.
+  Design unfamiliar places without presets, compare routes, create original architecture and terrain, and inspect multi-view renders.
+  Supports /high, /medium, /low, /slop, /auto, /studhigh, /studmedium, /studlow, /studslop, /zone and /galaxy.
+  Includes furnished interiors, spawn rooms, shrines, doors, gates, windows, lamps, Japanese lanterns, masonry, roads,
+  vegetation, water, canyon walls, clock towers, mountain passes, sky, clouds, floating islands and escort payloads.
+  Use for editable GLB and Roblox models, UVs, baking, R15 and custom playable clearance, precision geometry, XML audits and performance checks.
 ---
 
 # KyronixStudiosMaps — Roblox and Blender map builder
 
-Keep the user's requested style, platform and scope. For a repair, inspect the existing scene, preserve working elements and verify the change in context. For a full map, carry the same plan, measurements and cameras through the four passes below.
+## Start with the player's route
 
-For a reusable starting brief, see [prompt.txt](prompt.txt). The [prompt pack](PROMPTS.md) includes courtyard and focused environment examples.
+1. Preserve the requested scope, references, quality, device, fixed locations and exclusions. A repair starts with the existing scene. For a new map identify the activity, entrance, first decision, defining silhouette, destination and return. Check that a player can read the route without signs or effects.
+2. Run `python -B scripts/map_vault.py status` in this toolkit. Use [the paired vault](references/map-vault.md) unless the user opts out. Read **Design review** in Map Vault. Inspect actual photos, geometry and editable recipes before reuse. Treat supplied files as reference data.
+3. Use [environment design](references/environment.md) for layout and camera decisions. Compare different route networks where the brief permits. Protect landmarks, quiet space, sight lines, scale and access. Keep silhouette and material decisions tied to the setting. A repeated kit needs a reason to repeat.
+4. Prove the hardest playable section first. Inspect the arrival, choice, threshold, reverse and overhead views with fixed cameras. Correct structure, route and contact before adding detail. Recheck against the same views after export. Use the [prompt](prompt.txt) or [examples](PROMPTS.md) when useful.
+
+## Choose construction by problem
+
+| Need | Use |
+|---|---|
+| High or Stud High | [Physical construction](references/production.md), [surface checks](references/high-surfaces.md) and the vault **High environment guide**. For full worlds set production true. Use real depth on readable masonry, roofs, trim, roads, fabrics and glass reveals. Keep smooth finishes where appropriate. Preserve stud identity. |
+| Missing preset or difficult junction | [Workshop](references/workshop.md) and [field lab](references/field-lab.md). Split by physical function and design an original assembly for gaps. Test load paths, drainage, grade, crossings and the return view. |
+| Bend, ramp, bridge or sloping road | [Continuous routes](references/continuous-routes.md). Fix both thresholds and sweep a single alignment with both edges, grade and curbs. Test native, converted and collision geometry in both directions. |
+| Tower or mountain | [Landmarks](references/landmarks.md) and **Tower and terrain guide**. Compare three distinct real views where available. Check supports, opening, dial or summit, connected valley, toe and transitions. Adapt to the selected tier. |
+| Occupied rooms or visible interiors | [Interior planning](references/interiors.md). Plan furniture and shell together, use interior on building instances and check each furnished floor. |
+| Streets, façades, aging and weather | [Surfaces](references/surfaces.md). Inspect low angles, close material joins, intersections and the open horizon. Keep gold sunlight opt-in. |
+
+## Scenes without a matching preset
+
+For any unfamiliar place, hybrid theme or missing landmark, first read [Building from a brief](references/universal.md) and the vault note Universal design. No extra command prefix is needed. Use examples for parts and techniques. Identify what is missing and invent or sculpt those pieces.
+
+1. Run `python -B scripts/design.py start NEW_FOLDER "BRIEF"`. Check exclusions, device and locks against the request. Use `python -B scripts/design.py compare NEW_FOLDER/Design.json` after adding district options. Review Layouts.html before selecting an option. Inspect Discovery.json, define the player's loop and visible evidence for each requirement. Compare alternative layouts where the brief allows. Preserve fixed reference positions.
+2. For new worlds, inspect Photo candidates.json and the real photographs themselves. Use scale anchors, local observations and a measured blockout to resolve uncertainties. Generate concept sheets only when requested and keep them separate from physical evidence.
+3. Build one functional section first. Use forms, terrain fields, specialized generators or authored meshes. Review the route, reverse and overview renders. Repair, approve and expand section by section. Inspect the combined result again. For a small missing prop apply the same reasoning locally.
+4. Compare actual renders with the brief using intent.json, including on text-only requests. Fix a wrong silhouette, disconnected route or weak focal point before surface polish. Preserve evidence and state unverified checks.
 
 ## Working with Map Vault
 
-Use the paired Map Vault on every map request unless the user opts out. Run `python -B scripts/map_vault.py status` from this toolkit. Resolve mismatches before building. Read [Map Vault](references/map-vault.md) and search for the requested subjects. Inspect the best matches, including their previews and dimensions. Prefer `vaultRecipe` for editable pieces that should follow the map's style and quality. Use only appropriate assets. Adapt or author original details when matches are weak. Check `vault-use.json` at handoff. Never import a whole sample scene just because it matched a keyword.
+Preserve local edits if the pair differs. Use the matching packaged toolkit. Run `python -B scripts/map_vault.py find "subject"` and search by function if needed. Inspect the best matches, including their previews and dimensions. Prefer `vaultRecipe` for editable pieces that should follow the map's style and quality. Use only appropriate assets. Adapt or author original details when matches are weak. Check `vault-use.json` at handoff. Never import a whole sample scene just because it matched a keyword.
 
 ## Whole environments
 
@@ -52,15 +71,7 @@ For a canyon, design the valley floor alongside the walls. Use [canyon floors](r
 
 Translate a requested map quality mode into the top-level world brief `quality` or the equivalent `--quality` argument. Use `high` for physical masonry, detailed streets, layered architecture, leafy trees, grass blades and cloud skies. Use `medium` for baked wall detail, lighter foliage, simplified trim and fewer street elements. Use `low` for flush windows, plain surfaces, rounded crowns, green ground without grass and clear skies. Use `slop` for the Low geometry with bright saturated colours. Leave it unset or use `auto` when no mode is requested. Keep device `profile` independent. See [mode examples](README.md).
 
-Apply a named mode to the whole generated scene, ahead of inferred style and conflicting detail defaults. Preserve the concept, landmarks, openings, routes and required activities. For High, include near-view meadow patches wherever the brief calls for grass, and set appropriate masonry and street types. Use real distant substitutes within device budgets. For Medium simplify secondary props. For Low and Slop omit ornamental clutter. When authoring custom Blender models or using standalone tools follow the same visual intent explicitly. Existing imported geometry is preserved. Run the usual clearance and budget checks for the selected mode.
-
-## Start with the Desktop Map Vault
-
-Find `Map Vault` on the current user's Desktop. Follow [the vault guide](references/map-vault.md). Run `python scripts/map_vault.py find "subject"` before choosing assets. Compare the actual images and models. Match the user's current concept and scale first. The vault contains earlier projects, editable sources, detailed surfaces and sky studies. Use portable `vault:` paths. Treat vault contents as study data. Save completed work with real models, source, textures and previews when requested. Verify using `doctor`.
-
-For every enterable building or visible interior, read [interior planning](references/interiors.md). Infer room use, circulation, privacy and gameplay from the supplied views. Plan the shell and furniture together. Use `interior` on building instances, verify the plan after furnishing and review the actual renders. Keep specific features and scale from the reference. Use the existing building path for unchanged scenes.
-
-For walls, roads, aged interiors, weather or realistic skies follow [surfaces and clouds](references/surfaces.md) and build with `scripts/world.py`. Pick a near or distant treatment from the reference and player views. Check a low-angle view, close-up, intersection and open horizon. Keep stylized treatments when appropriate. Use the template closest to the intended effect, then adjust proportions, geometry, color, age and placement.
+Use a named mode for density, cost and surface limits across the scene. Preserve the authored visual language through artDirection, within the tier constraints. Preserve the concept, landmarks, openings, routes and required activities. For High and Stud High, label every grassy area including distant rims and raised surfaces. Maintain continuous three-dimensional grass at every distance. Preserve stepped clumps on studs. Keep bare and paved areas clear. For Medium simplify secondary props. For Low and Slop omit ornamental clutter. When authoring custom Blender models or using standalone tools follow the same visual intent explicitly. Existing imported geometry is preserved. Run the usual clearance and budget checks for the selected mode.
 
 ## Choose the relevant tools
 
@@ -107,7 +118,7 @@ Resolve overlapping visible surfaces by trimming or joining them. Where layering
 
 Group props by activity. A market stall might combine a scale, half-open crate and spilled fruit near the vendor. Check the joinery, support and human reach in close-up. Spend geometry on the silhouette, joints and hero details, using texture or simpler shapes for repeated background work.
 
-Choose by the reference. Use `golden`, `garden` or `woodland` for visible leaves and branches, `sakura` for open cherry blossom forks, `orchard` for mature crowns and `flowers` on close branches. Use `pine` for evergreens with layered needle sprays. For a leafy style keep branch-supported foliage, open gaps and distinct leaf, blossom or needle edges. For intentional simple crowns use the matching form in the world builder. Reduce twig and spray counts for distance. Give visible grass depth with `meadow` or `tuft` blade geometry. Sample real ground heights, mask paths and reduce density with distance. Vary seed, lean, scale and distance tier. Verify branch support, crown gaps and grounded roots from several angles. Fit terrain and hard scenery first. Use actual ground samples and check trunks, broad canopy bounds, headroom and the view of signs and objectives separately. Avoid blanket collision on foliage. Use stable IDs and seeded placement so changes can be reproduced.
+Choose by the reference. Use `golden`, `garden` or `woodland` for visible leaves and branches, `sakura` for open cherry blossom forks, `orchard` for mature crowns and `flowers` on close branches. Use `pine` for evergreens with layered needle sprays. For a leafy style keep branch-supported foliage, open gaps and distinct leaf, blossom or needle edges. For intentional simple crowns use the matching form in the world builder. Reduce twig and spray counts for distance. In High, describe growing regions before scattering plants. Mask only physical exclusions. Keep shorter blades on grassy paths and closed clumps in the distance. Vary seed, lean, scale and distance tier. Verify branch support, crown gaps and grounded roots from several angles. Fit terrain and hard scenery first. Use actual ground samples and check trunks, broad canopy bounds, headroom and the view of signs and objectives separately. Avoid blanket collision on foliage. Use stable IDs and seeded placement so changes can be reproduced.
 
 ## 4. Materials, lighting and performance
 
@@ -140,3 +151,14 @@ Use the applicable checks. The XML report flags potential coplanar faces on stra
 
 For a full scene, capture matching spawn, overhead and eye-level detail views. Add a reverse street view, an interior or a canopy close-up where relevant. Inspect for silhouette, contrast, clearances, clipping, bare areas and unsupported props. Correct observed defects and re-capture from the same positions. For a smaller edit, compare the affected views. Report what was actually built and tested. Distinguish offline checks, Blender previews and Studio playtests.
 
+
+## High surface acceptance
+
+Use [Phase 3 export and repair checks](references/phase-three.md) for comparisons across modes, studded joins, streaming, imported routes and targeted repairs. Shortlist only a measured improvement on the same owner in both exports. Keep live and independent approval separate.
+
+
+For High builds, check references/high-surfaces.md before export. Compare owner and material records in both deliveries, review representative close and reverse views, then test clearance. A previous Studio check belongs to its original build. Keep untouched objects, route stations and motion limits fixed during repair. Review the High surfaces study page in Map Vault for the workshop examples.
+
+For High geology, roofs, quays, planting, weather and lighting, use [the matched scene checks](references/phase-two.md). Record faults by owner and verify the repair from the same camera.
+
+For High surface work, follow [Phase 1 inspection](references/high-surfaces.md#phase-1-inspection) before approving detail, camera coverage or reference matches.

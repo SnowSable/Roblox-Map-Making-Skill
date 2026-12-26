@@ -1,0 +1,571 @@
+{
+ "name": "02 Forest boathouse",
+ "brief": "Two species, young and mature stands, shallows, planted banks, roof clock and pier",
+ "failure": "A building surrounded by bare soil, tree holes, disconnected jetty",
+ "quality": "high",
+ "seed": 812,
+ "rig": {
+  "height": 7.35,
+  "width": 3.3,
+  "grade": 0.36
+ },
+ "profile": "desktop",
+ "evidence": [
+  "P0006",
+  "P0011",
+  "P0049",
+  "P0053",
+  "P0073"
+ ],
+ "views": [
+  {
+   "name": "Approach",
+   "eye": [
+    0,
+    5.4,
+    30
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Choice",
+   "eye": [
+    0.0,
+    5.35,
+    7.0
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Arrival",
+   "eye": [
+    0,
+    5.2,
+    -12
+   ],
+   "target": [
+    0,
+    5,
+    -23
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Reverse",
+   "eye": [
+    0,
+    5,
+    -13
+   ],
+   "target": [
+    0,
+    3,
+    30
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Overview",
+   "eye": [
+    57,
+    64,
+    76
+   ],
+   "target": [
+    0,
+    7,
+    0
+   ],
+   "fov": 66
+  },
+  {
+   "name": "Underside",
+   "eye": [
+    27,
+    -1.43,
+    19
+   ],
+   "target": [
+    27,
+    -0.68,
+    12
+   ],
+   "fov": 70
+  }
+ ],
+ "operations": [
+  {
+   "id": "Box0",
+   "type": "box",
+   "at": [
+    0,
+    -0.08,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     -7.5,
+     -1.5,
+     0
+    ],
+    "sz": [
+     59,
+     3,
+     82
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Route1",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      0,
+      0,
+      30
+     ],
+     [
+      0,
+      0,
+      -16
+     ]
+    ],
+    "wet": false
+   }
+  },
+  {
+   "id": "Room2",
+   "type": "room",
+   "at": [
+    0,
+    0,
+    -23
+   ],
+   "yaw": 0,
+   "params": {
+    "use": "bread"
+   }
+  },
+  {
+   "id": "Wheel3",
+   "type": "wheel",
+   "at": [
+    0,
+    11.4,
+    -15.78
+   ],
+   "yaw": 0,
+   "params": {
+    "r": 1.75,
+    "dial": true
+   }
+  },
+  {
+   "id": "Meadow4",
+   "type": "meadow",
+   "at": [
+    -13,
+    0,
+    4
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 17,
+    "d": 64
+   }
+  },
+  {
+   "id": "Grove5",
+   "type": "grove",
+   "at": [
+    -13.0,
+    0,
+    26
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "age": "young",
+    "wind": 0.35,
+    "h": 13
+   }
+  },
+  {
+   "id": "Grove6",
+   "type": "grove",
+   "at": [
+    -11.636053859761478,
+    0,
+    19
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "age": "adult",
+    "wind": 0.1891058070538489,
+    "h": 14
+   }
+  },
+  {
+   "id": "Grove7",
+   "type": "grove",
+   "at": [
+    -14.135203742961892,
+    0,
+    12
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "age": "old",
+    "wind": -0.14565139279149983,
+    "h": 15
+   }
+  },
+  {
+   "id": "Grove8",
+   "type": "grove",
+   "at": [
+    -13.419123247298389,
+    0,
+    5
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "age": "young",
+    "wind": -0.3464973738101559,
+    "h": 13
+   }
+  },
+  {
+   "id": "Grove9",
+   "type": "grove",
+   "at": [
+    -11.515962630064926,
+    0,
+    -2
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "age": "adult",
+    "wind": -0.22877526730226416,
+    "h": 14
+   }
+  },
+  {
+   "id": "Grove10",
+   "type": "grove",
+   "at": [
+    -13.816031666334055,
+    0,
+    -9
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "age": "old",
+    "wind": 0.09928176491212919,
+    "h": 15
+   }
+  },
+  {
+   "id": "Grove11",
+   "type": "grove",
+   "at": [
+    -13.804859377000653,
+    0,
+    -16
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "age": "young",
+    "wind": 0.33605960032762805,
+    "h": 13
+   }
+  },
+  {
+   "id": "Grove12",
+   "type": "grove",
+   "at": [
+    -11.514088966457695,
+    0,
+    -23
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "fir",
+    "age": "adult",
+    "wind": 0.2638657890201566,
+    "h": 14
+   }
+  },
+  {
+   "id": "Meadow13",
+   "type": "meadow",
+   "at": [
+    13,
+    0,
+    4
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 17,
+    "d": 64
+   }
+  },
+  {
+   "id": "Grove14",
+   "type": "grove",
+   "at": [
+    13.0,
+    0,
+    26
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "young",
+    "wind": 0.35,
+    "h": 13
+   }
+  },
+  {
+   "id": "Grove15",
+   "type": "grove",
+   "at": [
+    14.363946140238522,
+    0,
+    19
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "adult",
+    "wind": 0.1891058070538489,
+    "h": 14
+   }
+  },
+  {
+   "id": "Grove16",
+   "type": "grove",
+   "at": [
+    11.864796257038108,
+    0,
+    12
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "old",
+    "wind": -0.14565139279149983,
+    "h": 15
+   }
+  },
+  {
+   "id": "Grove17",
+   "type": "grove",
+   "at": [
+    12.580876752701611,
+    0,
+    5
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "young",
+    "wind": -0.3464973738101559,
+    "h": 13
+   }
+  },
+  {
+   "id": "Grove18",
+   "type": "grove",
+   "at": [
+    14.484037369935074,
+    0,
+    -2
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "adult",
+    "wind": -0.22877526730226416,
+    "h": 14
+   }
+  },
+  {
+   "id": "Grove19",
+   "type": "grove",
+   "at": [
+    12.183968333665945,
+    0,
+    -9
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "old",
+    "wind": 0.09928176491212919,
+    "h": 15
+   }
+  },
+  {
+   "id": "Grove20",
+   "type": "grove",
+   "at": [
+    12.195140622999347,
+    0,
+    -16
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "young",
+    "wind": 0.33605960032762805,
+    "h": 13
+   }
+  },
+  {
+   "id": "Grove21",
+   "type": "grove",
+   "at": [
+    14.485911033542305,
+    0,
+    -23
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "adult",
+    "wind": 0.2638657890201566,
+    "h": 14
+   }
+  },
+  {
+   "id": "Water22",
+   "type": "water",
+   "at": [
+    0,
+    -2.1,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      28,
+      -0.01,
+      40
+     ],
+     [
+      28,
+      -0.01,
+      -40
+     ]
+    ],
+    "width": 12
+   }
+  },
+  {
+   "id": "Span23",
+   "type": "span",
+   "at": [
+    22,
+    -3,
+    12
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 22,
+    "height": 3,
+    "width": 6,
+    "system": "beam"
+   }
+  },
+  {
+   "id": "Box24",
+   "type": "box",
+   "at": [
+    28,
+    0.22,
+    12
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Pier",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -0.3,
+     0
+    ],
+    "sz": [
+     11,
+     0.6,
+     6
+    ],
+    "solid": true
+   }
+  },
+  {
+   "type": "box",
+   "id": "Bed",
+   "at": [
+    28,
+    -3.38,
+    0
+   ],
+   "params": {
+    "role": "Platform",
+    "p": [
+     0,
+     0,
+     0
+    ],
+    "color": [
+     86,
+     82,
+     73
+    ],
+    "sz": [
+     14,
+     0.8,
+     82
+    ],
+    "solid": true
+   }
+  }
+ ]
+}

@@ -84,6 +84,13 @@ class Kit:
             last = ring
         self.face("Wood", color, *last)
 
+    def display_normal(self,name,p,normal):
+        ground=getattr(self,'ground_normals',None) if name.split("_")[0]=="Ground" else None
+        smooth=ground[p] if ground else getattr(self,'range_normals',{}).get(tuple(p),normal)
+        # Never interpolate through an opposing face at a cliff, an overhang or a cap.
+        if smooth is normal:return normal
+        return smooth if sum(a*b for a,b in zip(normal,smooth))>.18 else normal
+
     def glb(self):
         """Interleaved float attributes, one primitive per functional group, shared origin."""
         data = bytearray()
@@ -111,7 +118,7 @@ class Kit:
                     linear = [
                         ((c / 255 + 0.055) / 1.055) ** 2.4 if c > 10 else c / 3294.6 for c in shade
                     ]
-                    shading_normal = ground[p] if ground else normal
+                    shading_normal = self.display_normal(name,p,normal) if ground or hasattr(self,"range_normals") else normal
                     data.extend(struct.pack("<9f", *p, *shading_normal, *linear))
                     if textured:
                         data.extend(struct.pack("<2f", *self.uv[name][len(coords)]))
@@ -137,7 +144,7 @@ class Kit:
             doc["materials"].append(
                 dict(
                     name=name,
-                    doubleSided=name == "Foliage" or name.startswith("Grass_"),
+                    doubleSided=(name == "Foliage" or name.startswith("Canopy")) or name.startswith("Grass_"),
                     pbrMetallicRoughness={"metallicFactor": 0, "roughnessFactor": 0.84},
                 )
             )
@@ -149,12 +156,19 @@ class Kit:
             doc["meshes"].append(dict(name=name, primitives=[dict(attributes=attrs, material=i)]))
             doc["nodes"].append(dict(mesh=i, name=name))
             doc["scenes"][0]["nodes"].append(i)
+        unique_images={}
         for name, png in self.textures.items():
             mat = doc["materials"][list(self.groups).index(name)]
             index = len(doc.setdefault("textures", []))
             mat["pbrMetallicRoughness"]["baseColorTexture"] = {"index": index}
-            if name == "Foliage":
+            if (name == "Foliage" or name.startswith("Canopy")):
                 mat.update(alphaMode="MASK", alphaCutoff=0.42)
+            if getattr(self,'reuse_images',False):
+                key=(bytes(png),getattr(self,'tile_policy',{}).get(name))
+                if key in unique_images:
+                    mat["pbrMetallicRoughness"]["baseColorTexture"]["index"]=unique_images[key]
+                    continue
+                unique_images[key]=index
             doc["textures"].append({"source": index})
             doc.setdefault("images", []).append(
                 dict(bufferView=len(doc["bufferViews"]), mimeType="image/png", name=name)

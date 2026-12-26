@@ -1,4 +1,4 @@
-"""Dry canyon terrain. One erosion field feeds the surface, paths and dressing."""
+"""Canyon floors. Separate channel, walkable bench, erosion sources and deposits."""
 
 import math
 import random
@@ -8,7 +8,8 @@ import numpy as np
 import shapely as sh
 
 from kit_geometry import tint
-from rock_forms import KINDS
+import hydrology
+from rock_forms import KINDS, is_stack, source
 from visual_quality import base, STUD_MODES
 
 
@@ -17,7 +18,7 @@ def configure(settings, specs, mode):
     explicit = terrain.get("canyonFloor")
     if "zone" in settings or explicit is False:
         return
-    rocks = [o for o in specs if o["kind"] in KINDS]
+    rocks = [o for o in specs if o["kind"] in KINDS or is_stack(o)]
     if explicit is None and not (
         any(o["kind"] == "canyonWall" for o in rocks)
         or re.search(
@@ -39,6 +40,7 @@ def configure(settings, specs, mode):
         "soil",
         "gravel",
         "scrub",
+        "fall",
     }:
         raise ValueError("Unknown canyonFloor option")
     tier = base(mode)
@@ -62,7 +64,12 @@ class Floor:
         self.seed = brief.get("seed", 1)
         t = brief["terrain"]
         self.width, self.depth = t.get("size", [150, 150])
-        self.wash = opts.get("width", min(14, self.width * 0.15))
+        river = next((r for r in brief.get("water",[]) if "points" in r),None)
+        self.wash = opts.get("width",river["width"] if river else min(14,self.width*.15))
+        self.base = t.get("base",0)
+        self.fall = opts.get("fall", min(1.7,self.depth*.005))
+        if not math.isfinite(self.fall) or self.fall < 0:
+            raise ValueError("Use a finite nonnegative dry wash fall")
         self.relief = opts.get("relief", [0, 0.22, 0.72, 1.0][level])
         self.density = opts.get("density", 1)
         self.scrub = opts.get("scrub", True)
@@ -82,35 +89,57 @@ class Floor:
             and 0 <= self.density <= 3
         ):
             raise ValueError("Check canyon width, relief (0..2) and density (0..3)")
-        path = opts.get("path")
-        if path is None:
-            route = next(
-                (r for r in brief.get("routes", []) if r["kind"] == "walk"), None
-            )
-            if route:
-                path = [[p[0], p[-1]] for p in route["points"]]
-        if path is None:
-            path = [
-                [
-                    self.width * 0.063 * math.sin(j * 1.6 + self.seed),
-                    self.depth * (j / 8 - 0.5),
-                ]
-                for j in range(9)
-            ]
-        self.path = spline(path, 4)
-        if not self.path.is_valid or self.path.length <= 0:
+        self.river = river is not None and "path" not in opts
+        if self.river:
+            self.path = hydrology.directed(river)
+        elif "path" in opts:
+            self.path = spline(opts["path"])
+        else:
+            self.path = spline([[min(self.width*.063,self.wash*.19)*math.sin(j*1.6+self.seed),
+                                 self.depth*(j/8-.5)] for j in range(9)])
+        if not self.path.is_valid or not self.path.is_simple or self.path.length <= 0:
             raise ValueError("Invalid wash path")
+        self.report = dict(source="water" if self.river else "declared" if "path" in opts else "inferred",
+                           inlet=list(self.path.coords[0]),outlet=list(self.path.coords[-1]),width=self.wash,
+                           rockSources=[o.get("id",o["kind"]) for o in rocks],
+                           fall=river["level"]-river.get("endLevel",river["level"]) if self.river else self.fall)
+        self.walk = sh.union_all([sh.LineString(r["points"]).buffer(r.get("width",5)*.5)
+                                 for r in brief.get("routes",()) if r["kind"]=="walk"
+                                 and all(len(p)==2 for p in r["points"])])
         self.rocks = []
+        masks = []
+        self.rills = []
+        self.source_colors = []
         for o in rocks:
-            wall = o["kind"] in ("canyonWall", "cliff", "ridge", "rockWall")
-            w = o.get("width", 72 if wall else 26) * o["scale"] * 0.5
-            d = o.get("depth", 24 if wall else 22) * o["scale"] * 0.5
+            w,d,power = source(o)
+            w *= o.get("scale",1)
+            d *= o.get("scale",1)
             if min(w, d) <= 0:
                 raise ValueError("Rock footprint must be positive")
-            yaw = math.radians(o["yaw"])
+            yaw = math.radians(o.get("yaw",0))
+            c,s = math.cos(yaw),math.sin(yaw)
             self.rocks.append(
-                (o["x"], o["z"], w, d, math.cos(yaw), math.sin(yaw), 4 if wall else 2)
+                (o["x"],o["z"],w,d,c,s,power)
             )
+            from rock_forms import PALETTES
+            self.source_colors.append(o.get("color",o.get('colors',{}).get('shell',
+                                      PALETTES.get(o.get("geology"),self.soil))))
+            def power_coord(f):
+                return math.copysign(abs(f)**(2/power),f)
+            def local(t):
+                u = w*power_coord(math.cos(t))
+                v = d*power_coord(math.sin(t))
+                return o["x"]+c*u+s*v,o["z"]-s*u+c*v
+            toe = sh.Polygon([local(i*math.tau/40) for i in range(40)])
+            masks.append(toe)
+            origin = sh.Point(o["x"],o["z"])
+            outlet = self.path.interpolate(self.path.project(origin))
+            if toe.distance(outlet)>self.wash*.6:
+                a = toe.exterior.interpolate(toe.exterior.project(outlet))
+                b = self.path.interpolate(min(self.path.length,self.path.project(outlet)+a.distance(outlet)*.23))
+                self.rills.append(sh.LineString((a,b)))
+        self.rock_mask = sh.union_all(masks)
+        self.report["tributaries"] = len(self.rills)
         self.exclusions = [
             sh.LineString([(a[0], a[-1]) for a in r["points"]]).buffer(
                 r.get("width", 5) * 0.5 + 2.6
@@ -128,7 +157,7 @@ class Floor:
             for o in brief.get("animals", [])
             if "x" in o and "z" in o
         )
-        self.exclusions = sh.union_all(self.exclusions)
+        self.exclusions = sh.union_all([*self.exclusions,self.rock_mask])
         sh.prepare(self.exclusions)
 
     def distance(self, x, z):
@@ -158,6 +187,14 @@ class Floor:
             0.74 * shelf + 0.22 * shoulder - 0.46 * sand + uneven * (1 - 0.86 * sand)
         ) * fade(-0.15, 3, bank)
         dy += 0.28 * np.exp(-(((bank - 0.4) / 2.8) ** 2))
+        if self.rills and self.level>1:
+            feeder = sh.distance(sh.points(x,z),sh.union_all(self.rills))
+            t = fade(.42,1.7,q)
+            runnel = np.exp(-(feeder/(1.43+.22*swirl))**2)*t
+            lobe = np.exp(-((feeder-2.85)/2.35)**2)*t*toe
+            dy += .25*lobe - .36*runnel
+            sand = np.maximum(sand,.61*runnel)
+            toe = np.maximum(toe,.91*lobe)
         tone = (
             1 + 0.065 * swirl + 0.036 * detail + 0.035 * np.cos(z * 0.42 + x * 0.38)
         )[..., None]
@@ -169,6 +206,21 @@ class Floor:
         )[..., None]
         self.colors = np.clip(color * tone, 0, 255).astype("uint8")
         return self.relief * dy
+
+    def grade(self,x,z,y):
+        """Bench the footpath independently. A dry wash keeps its own downstream fall."""
+        if self.level<2 or not self.relief:
+            return
+        points = sh.points(x,z)
+        distance = sh.distance(points,self.path)
+        if not self.walk.is_empty:
+            walk = 1-fade(0,4,sh.distance(points,self.walk))
+            bench = self.base+.034*np.sin(x*.25+z*.12)
+            y += (bench-y)*walk*fade(.36,.67,distance/self.wash)
+        if not self.river:
+            fraction = sh.line_locate_point(self.path,points,normalized=True)
+            thalweg = self.base - self.relief*.5 + (.5-fraction)*self.fall
+            y += (thalweg-y)*(1-fade(.25,.69,distance/self.wash))
 
     def dress(self, ground, k):
         if self.level == 1 or self.density == 0:
@@ -213,13 +265,33 @@ class Floor:
         weight *= 1 + 8 * np.exp(-((dry / 24) ** 2))
         weight *= 0.38 + 0.62 * np.exp(-((z / D) ** 2 + (x / W) ** 2) / 0.065)
         selected = 0
-        for i in sorted(range(len(points)), key=lambda i: rng.random() / weight[i]):
+        deposits = [0 for _ in self.rocks]
+        self.report["toeDeposits"] = deposits
+        # Reserve a first pass for each source before spending the rest on bars.
+        # Otherwise the most distant toes can lose all their talus to nearby bends.
+        ordered = sorted(range(len(points)), key=lambda i: rng.random() / weight[i])
+        priority = []
+        if self.rocks:
+            for a,b,w,d,c,s,p in self.rocks:
+                u,v = (x-a)*c-(z-b)*s,(x-a)*s+(z-b)*c
+                offset = (((u/w)**p+(v/d)**p)**(1/p)-1)*min(w,d)
+                candidates = [i for i in ordered if 1.3<=foot[i]<=7 and abs(foot[i]-offset[i])<.01]
+                priority.extend(sorted(candidates,key=lambda i: abs(offset[i]-3))[:5])
+        for i in dict.fromkeys([*priority,*ordered]):
             if selected >= count:
                 break
             if foot[i] < -0.4 or dry[i] < self.wash * 0.31:
                 continue
             cx, cz = points[i]
-            size = rng.uniform(0.61, 1.83) if foot[i] < 9 else rng.uniform(0.28, 1.03)
+            size = rng.uniform(.73,1.75) * (.32+.78*math.exp(-max(0,foot[i])/8))
+            supplier = None
+            if self.rocks and foot[i] < 9:
+                def distance_to_rock(j):
+                    a,b,w,d,c,s,p = self.rocks[j]
+                    u,v = (cx-a)*c-(cz-b)*s,(cx-a)*s+(cz-b)*c
+                    return (((u/w)**p+(v/d)**p)**(1/p)-1)*min(w,d)
+                supplier = min(range(len(self.rocks)),key=distance_to_rock)
+            placed = False
             for j in range(6 if self.level == 3 else 4):
                 a = rng.random() * math.tau
                 spread = 0 if j == 0 else rng.uniform(0.5, 4)
@@ -228,7 +300,8 @@ class Floor:
                     continue
                 r = size if j == 0 else size * rng.uniform(0.1, 0.48)
                 h = ground.height(u, v)
-                if self.scrub and j == 1 and rng.random() < 0.61:
+                placed = True
+                if self.scrub and j == 1 and rng.random() < (.72 if dry[i]<self.wash else .39):
                     scrub(k, rng, u, h, v, size * 1.33, self.stud)
                     if not self.stud:
                         for offset in (-1, 1):
@@ -244,8 +317,13 @@ class Floor:
                                     False,
                                 )
                 else:
-                    rock(k, rng, u, h, v, r, self.stud, self.gravel, self.soil)
-            selected += 1
+                    stone = self.soil
+                    if supplier is not None:
+                        deposits[supplier] += 1
+                        stone = self.source_colors[supplier]
+                    rock(k, rng, u, h, v, r, self.stud, self.gravel, stone, ground)
+            selected += int(placed)
+        self.report["clumps"] = dict(requested=count, placed=selected)
         if self.level == 3 and not self.stud:
             # Thin lines of chips left along intermittent flood edges.
             for i in range(min(245, int(self.path.length * 0.76 * self.density))):
@@ -271,10 +349,11 @@ class Floor:
                         False,
                         self.gravel,
                         self.soil,
+                        ground,
                     )
 
 
-def rock(k, rng, x, y, z, r, stud, dark, light):
+def rock(k, rng, x, y, z, r, stud, dark, light, ground=None):
     tone = tint(rng.choice((dark, light, (173, 120, 91))), rng.uniform(0.83, 1.28))
     h = r * rng.uniform(0.41, 1.08)
     if stud:
@@ -296,6 +375,10 @@ def rock(k, rng, x, y, z, r, stud, dark, light):
             (x + r * u * rad, y + h * dy + r * (0.09 * u + 0.1 * v), z + r * v * rad)
             for u, v in edge
         ]
+        if prev is None:
+            if ground is not None:
+                pts = [(a,min(b,ground.height(a,c)-.13*r),c) for a,b,c in pts]
+            k.face("Shale",tone,*pts)
         if prev:
             for i in range(n):
                 k.face(

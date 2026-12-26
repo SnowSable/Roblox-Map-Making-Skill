@@ -55,7 +55,7 @@ with open("bank.glb", "xb") as f:
     f.write(patch.glb())
 ```
 
-The CLI alone generates blades on a level base. The denser examples above cost 15,120 and 19,150 triangles respectively. A default 12×12 near tile costs 10,800 triangles for meadow and 13,680 for tuft. Reserve dense geometric grass for the near camera. At middle distance use `--far` with fewer and wider blades. Fade to matching ground variation in the distance. Large patches are split into mesh groups, which does not reduce the total. Recount after scattering and test on the target device. Preview close to the surface using a dark temporary ground plane.
+The CLI alone generates blades on a level base. The denser examples above cost 15,120 and 19,150 triangles respectively. A default 12×12 near tile costs 10,800 triangles for meadow and 13,680 for tuft. Reserve dense geometric grass for the near camera. At middle distance use `--far` with fewer and wider blades. In High and Stud High keep actual raised clumps to the horizon. Use [grass domains](production.md) for world builds. Ground color alone never counts as coverage. Large patches are split into mesh groups, which does not reduce the total. Recount after scattering and test on the target device. Preview close to the surface using a dark temporary ground plane.
 
 ```powershell
 blender -b --factory-startup --python-exit-code 1 --python scripts/preview_kit.py -- build/grass-review build/Field.glb --grass-ground --zoom 2.8 --angles 175 --elevation 23

@@ -14,6 +14,7 @@ return function(world,data,clips,farModel)
     local function connect(signal, handler)
         table.insert(connections,signal:Connect(handler))
     end
+    local response = {root=0,trunk=.12,branch=.45,tip=1,cloth=.75,tie=0}
     local wanted = {}
     for _,list in ipairs({cfg.motion,cfg.lod,cfg.zones}) do
         for _,v in ipairs(list) do wanted[v.id] = true end
@@ -32,6 +33,8 @@ return function(world,data,clips,farModel)
     end
     local function forget(p)
         if not saved[p] then return end
+        p.LocalTransparencyModifier=saved[p].opacity
+        if motion[saved[p].key] then p.CFrame=saved[p].cf end
         index[saved[p].key][p]=nil
         saved[p]=nil
     end
@@ -96,6 +99,7 @@ return function(world,data,clips,farModel)
         return hits
     end
     connect(Run.Heartbeat,function(dt)
+        local axis = Vector3.new(cfg.wind[3],0,-cfg.wind[1])
         elapsed+=dt
         refresh+=dt
         local camera=workspace.CurrentCamera
@@ -177,9 +181,12 @@ return function(world,data,clips,farModel)
             local pivot=vec(v.pivot)
             local enabled=not fades[v.id] and (pivot-eye).Magnitude<90 and cfg.fxCap>0
             if enabled or motion[v.id] then
-                local rot=math.rad(v.degrees or 1)*math.sin(time()*1.48+pivot.X*.07+pivot.Z*.023)
-                local axis=Vector3.new(-cfg.wind[3],0,cfg.wind[1])
-                local cf=if enabled and axis.Magnitude>.01 then CFrame.new(pivot)*CFrame.fromAxisAngle(axis.Unit,rot)*CFrame.new(-pivot) else CFrame.identity
+                local weight=response[v.kind] or 1
+                local phase=workspace:GetServerTimeNow()*1.48+(cfg.gustPhase or 0)
+                local rot=math.rad(v.degrees or 1)*weight*(.56+.44*math.sin(phase))*math.min(1,axis.Magnitude)
+                local hinge=if v.tieAxis then vec(v.tieAxis) else axis
+                if v.tieAxis and hinge:Dot(axis)<0 then rot=-rot end
+                local cf=if enabled and axis.Magnitude>.01 and hinge.Magnitude>.01 then CFrame.new(pivot)*CFrame.fromAxisAngle(hinge.Unit,rot)*CFrame.new(-pivot) else CFrame.identity
                 for p in pairs(index[v.id] or {}) do
                     if p.Anchored and not p.CanCollide then p.CFrame=cf*saved[p].cf end
                 end

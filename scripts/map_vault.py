@@ -171,6 +171,7 @@ def index(root):
             "stud worlds/palm":"tree tropical",
             "stud worlds/orchard":"tree blossom",
             "stud worlds/pine":"tree evergreen",
+            "environment trials/":"environment benchmark design route",
             "world studies/":"environment scene",
             "golden-street":"golden sunlight rays amber street",
             "sunlit-valley":"golden sunlight mountain valley haze",
@@ -310,7 +311,7 @@ def index(root):
         "",
     ]
     if (root / "Vegetation and window depth.md").exists():home.extend(["[[Vegetation and window depth]]",""])
-    for topic in ("Galaxy environments","World studies","Stud modes","Rigged animals","Visual library","Getting started"):
+    for topic in ("Design review","Tower and terrain guide","Interior studies","Environment workshop","High environment guide","Environmental design","Universal design","Galaxy environments","World studies","Stud modes","Rigged animals","Visual library","Getting started"):
         if (root/(topic+".md")).exists():home.extend(["[["+topic+"]]",""])
     if (root/"Doors and lighting.md").exists():home.extend(["[[Doors and lighting]]",""])
     page_names = [g.replace("/", " - ").casefold() for g in groups]
@@ -390,7 +391,7 @@ def cached_page(p):
 
 def save(root, src, name):
     src = src.resolve()
-    if not re.fullmatch(r"[\w][\w -]{0,62}", name) or name != name.strip() or Path(name).is_reserved():
+    if not re.fullmatch(r"[\w][\w -]{0,62}", name) or name != name.strip() or (os.path.isreserved(name) if hasattr(os.path, "isreserved") else Path(name).is_reserved()):
         raise ValueError("use a unique short build name")
     target = safe(root, "Assets/Builds/" + name)
     if target.exists() or root.is_relative_to(src) or src.is_relative_to(root):
@@ -440,6 +441,10 @@ def main():
     f.add_argument("text")
     f.add_argument("--limit", type=int, default=10)
     f.add_argument("--type", choices=sorted(vault_link.TYPES))
+    f.add_argument("--max-triangles",type=int)
+    f.add_argument("--max-width",type=float)
+    f.add_argument("--connection")
+    f.add_argument("--broaden",action="store_true")
     from visual_quality import MODES,mode
     f.add_argument("--quality", type=mode, choices=MODES)
     f = sub.add_parser("fetch")
@@ -465,7 +470,7 @@ def main():
     else:
         rows = read_index(root / "Index.json")
         if a.action == "find":
-            result = vault_link.find(root, rows, a.text, a.type, a.quality, a.limit)
+            result = vault_link.find(root, rows, a.text, a.type, a.quality, a.limit, max_triangles=a.max_triangles,max_width=a.max_width,connection=a.connection,broaden=a.broaden)
         else:
             name = a.asset.removeprefix("vault:")
             src = safe(root / "Assets", name)

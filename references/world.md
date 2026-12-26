@@ -6,7 +6,7 @@ Set `quality` in the world brief to `high`, `medium`, `low`, `slop` or `auto`. T
 
 For playable buildings, spawn rooms and indoor objectives use [interior plans and furnishing groups](interiors.md).
 
-Start with [harbor.json](harbor.json) or [shrine.json](shrine.json). Both use fictional rosters for testing. Replace the roster for real work. Use a fresh directory for every run. From the skill root, run the following with uv or use Python with [requirements.txt](../requirements.txt) installed in a project environment. Use --blender followed by the executable path if needed.
+For unfamiliar environments use [the design workflow](universal.md). For a matching example start with [harbor.json](harbor.json) or [shrine.json](shrine.json). Both use fictional rosters for testing. Replace the roster for real work. Use a fresh directory for every run. From the skill root, run the following with uv or use Python with [requirements.txt](../requirements.txt) installed in a project environment. Use --blender followed by the executable path if needed.
 
 ```sh
 uv run --no-project --with-requirements requirements.txt python scripts/world.py references/shrine.json project/test --render --width 960 --samples 9

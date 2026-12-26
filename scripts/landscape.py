@@ -8,8 +8,9 @@ from math import cos, sin
 import numpy as np
 import shapely as sh
 import pavement
+import hydrology
 from botanical import rgb
-from kit_geometry import Kit, tint
+from kit_geometry import Kit
 
 
 def spline(points, spacing=3):
@@ -115,14 +116,10 @@ class Ground:
         self.walk = self.paved.difference(self.street.buffer(0.36))
         self.curb = self.street.buffer(0.36).intersection(self.paved).difference(self.street)
         pavement.regions(self)
-        self.water = []
-        for r in brief.get("water", []):
-            poly = (
-                spline(r["points"]).buffer(r["width"] / 2)
-                if "points" in r
-                else sh.Point(r["center"]).buffer(r["radius"], quad_segs=36)
-            )
-            self.water.append((poly.intersection(self.region), r))
+        self.seed = brief.get("seed",1)
+        self.stud = brief.get("quality","").startswith("stud") or bool(self.canyon and self.canyon.stud)
+        self.high = brief.get("quality") in ("high","studhigh") or bool(self.canyon and self.canyon.level==3)
+        self.reaches = [hydrology.Reach(r,self,self.high) for r in brief.get("water",())]
         xx, zz = np.meshgrid(
             np.linspace(-self.width / 2, self.width / 2, self.n + 1),
             np.linspace(-self.depth / 2, self.depth / 2, self.n + 1),
@@ -138,6 +135,10 @@ class Ground:
             y += self.canyon.field(xx,zz)
         import environment
         environment.field(t,y,xx,zz)
+        import landforms
+        self.bands=landforms.apply(t,y,xx,zz)
+        import ranges
+        self.bands.extend(ranges.apron(brief,y,xx,zz))
         for x, z, r, h in t.get("hills", []):
             if r <= 0:
                 raise ValueError("positive hill radius required")
@@ -161,22 +162,17 @@ class Ground:
             # Roads can follow the field or be graded to a level.
             if "roadLevel" in t:
                 y += (t["roadLevel"] - y) * fade(sh.distance(grid, self.paved.buffer(2)), 5)
-        for poly, r in self.water:
-            if poly.is_empty:
-                raise ValueError("water outside terrain")
-            level = r["level"]
-            bed = level - r.get("depth", 3)
-            d = sh.distance(grid, poly)
-            rim = sh.distance(grid, poly.boundary)
-            near = np.where(
-                d > 0,
-                level + 0.48 + np.minimum(d * 0.33, 2),
-                level - 0.38 - np.minimum(rim * 0.8, level - bed),
-            )
-            y += (near - y) * fade(d, 5)
+        if self.canyon:
+            self.canyon.grade(xx,zz,y)
+        for reach in self.reaches:
+            reach.carve(xx,zz,y)
+        landforms.approaches(t,y,xx,zz)
         for poly, level in pads:
             y += (level - y) * fade(sh.distance(grid, poly.buffer(1.5)), 4)
         self.field = y
+        self.shore = {}
+        self.water = [r.fit(self,xx,zz) for r in self.reaches]
+        self.hydrology = dict(water=[r.report for r in self.reaches])
         self.wet = sh.union_all([s for s, _ in self.water])
         if self.canyon:
             colors=self.canyon.colors
@@ -185,15 +181,28 @@ class Ground:
             if "snowLine" in t:
                 blend=np.clip((y-t["snowLine"])/3,0,1)[...,None]
                 colors[:]=colors*(1-blend)+np.asarray(self.palette.get("snow",(228,236,248)))*blend
-        self.blocked = sh.union_all([self.paved, self.wet, *[p for p, _ in pads]])
+        rock_mask = self.canyon.rock_mask if self.canyon else sh.Polygon()
+        if self.canyon:
+            self.hydrology["wash"] = self.canyon.report
+        self.blocked = sh.union_all([self.paved,self.wet,rock_mask,*[p for p, _ in pads]])
+        self.talus=[]
+        self.scree=sh.Polygon()
+        boundary=brief.get('boundary') or {}
+        if boundary.get('foothills') and boundary.get('landform','alpine')!='rolling':
+            import ranges
+            self.talus,self.scree=ranges.debris(self,boundary,brief.get('quality','medium'))
+            self.blocked=sh.union(self.blocked,self.scree)
         sh.prepare(self.blocked)
 
     def height(self, x, z):
+        return self.sample(self.field,x,z)
+
+    def sample(self, field, x,z):
         u = max(0, min(self.n, (x / self.width + 0.5) * self.n))
         v = max(0, min(self.n, (z / self.depth + 0.5) * self.n))
         i = min(self.n - 1, int(u))
         j = min(self.n - 1, int(v))
-        a, b = self.field[j : j + 2, i : i + 2]
+        a, b = field[j : j + 2, i : i + 2]
         u -= i
         v -= j
         if u > v:
@@ -204,73 +213,99 @@ class Ground:
         p = sh.Point(x, z)
         if self.street.covers(p):
             return pavement.level(self, x, z)
-        return self.height(x, z) + (0.28 if self.paved.covers(p) else 0)
+        return pavement.walk_level(self,x,z) if self.paved.covers(p) else self.height(x,z)
 
     def generate(self):
         k = Kit()
         pal = self.palette
-        smooth = self.canyon and self.canyon.level>1 and not self.canyon.stud
+        dz,dx = np.gradient(self.field,self.depth/self.n,self.width/self.n)
+        slope = np.hypot(dx,dz)
+        smooth = not self.stud and (self.high or (self.canyon and self.canyon.level>1))
         if smooth:
-            dz,dx = np.gradient(self.field,self.depth/self.n,self.width/self.n)
             normals=np.stack((-dx,np.ones_like(dx),-dz),axis=-1)
             normals/=np.linalg.norm(normals,axis=-1,keepdims=True)
             k.ground_normals={}
+        xx,zz = np.meshgrid(np.linspace(-self.width/2,self.width/2,self.n+1),
+                            np.linspace(-self.depth/2,self.depth/2,self.n+1))
+        if self.canyon:
+            color = self.canyon.colors.astype(float)
+        else:
+            color = np.broadcast_to(pal.get('grass',(114,153,73)),(*xx.shape,3)).astype(float)
+            color += (np.array(pal.get('stone',(139,125,109)))-color)*np.clip(slope,0,1)[...,None]
+            if self.t.get("wear") and not self.paved.is_empty:
+                wear = 1-sh.distance(sh.points(xx,zz), self.paved)/self.t["wear"]
+                color += (np.array(pal.get("dirt",(139,114,76)))-color)*np.clip(wear,0,1)[...,None]*.79
+            if "snowLine" in self.t:
+                snow = np.clip((self.field-self.t["snowLine"])/3,0,1)*np.clip(1-slope*.5,0,1)
+                color += (np.array(pal.get("snow",(228,236,248)))-color)*snow[...,None]
+            if self.water:
+                wet = sh.distance(sh.points(xx,zz),self.wet)
+                color += (np.array(pal.get("sand",(187,166,116)))-color)*hydrology.smooth(1-wet/3.7)[...,None]
+            color *= (1+.065*np.sin(xx*.18+zz*.07)+.04*np.cos(zz*.37))[...,None]
+        for weights,tone in self.bands:
+            color += (np.array(tone)-color)*weights[...,None]
+        color = np.clip(color,0,255).astype('uint8')
+        drains = pavement.drain_beds(self)
+        holes = set()
+        if not drains.is_empty:
+            boxes = sh.box(xx[:-1,:-1],zz[:-1,:-1],xx[1:,1:],zz[1:,1:])
+            holes.update(zip(*np.where(sh.intersects(drains,boxes))))
+        def emit(role,pts,colors):
+            if smooth and role=='Ground':
+                for p in pts:
+                    if p not in k.ground_normals:
+                        normal = np.array([-self.sample(dx,p[0],p[2]),1,-self.sample(dz,p[0],p[2])])
+                        k.ground_normals[p]=normal/np.linalg.norm(normal)
+            k.face(role,colors,*pts)
         for i in range(self.n):
             for j in range(self.n):
-                pts = [
-                    (
-                        (u / self.n - 0.5) * self.width,
-                        float(self.field[v, u]),
-                        (v / self.n - 0.5) * self.depth,
-                    )
-                    for u, v in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))
-                ]
-                if self.canyon:
-                    corners=((i,j),(i,j+1),(i+1,j+1),(i+1,j))
-                    if smooth:
-                        for p,(u,v) in zip(pts,corners):
-                            k.ground_normals[p]=normals[v,u]
-                    colors=[tuple(int(c) for c in self.canyon.colors[v,u]) for u,v in corners]
-                    for a,b,c in ((0,1,2),(0,2,3)):
-                        k.face("Ground",(colors[a],colors[b],colors[c]),pts[a],pts[b],pts[c])
-                    continue
-                rise = max(y for _, y, _ in pts) - min(y for _, y, _ in pts)
-                x, y, z = pts[0]
-                base = pal.get("grass", (114, 153, 73))
-                col = rgb(base, pal.get("stone", (139, 125, 109)), min(1, rise * self.n / self.width))
-                if self.t.get("wear") and not self.paved.is_empty:
-                    amount = max(0, 1 - self.paved.distance(sh.Point(x, z)) / self.t["wear"])
-                    col = rgb(col, pal.get("dirt", (139, 114, 76)), amount * 0.79)
-                if "snowLine" in self.t:
-                    col = rgb(
-                        col,
-                        pal.get("snow", (228, 236, 248)),
-                        max(0, min(1, (y - self.t["snowLine"]) / 3)) * max(0, 1 - rise * 0.17),
-                    )
-                if self.water and self.wet.distance(sh.Point(x, z)) < 2.4:
-                    col = pal.get("sand", (187, 166, 116))
-                k.face(
-                    "Ground",
-                    tint(col, 1 + 0.065 * sin(x * 0.18 + z * 0.07) + 0.04 * cos(z * 0.37)),
-                    *pts,
-                )
+                indexes=[(j+v,i+u) for u,v in hydrology.CORNERS]
+                pts=[(float(xx[v,u]),float(self.field[v,u]),float(zz[v,u])) for v,u in indexes]
+                colors=[tuple(map(int,color[v,u])) for v,u in indexes]
+                if smooth:
+                    for p,(v,u) in zip(pts,indexes):
+                        k.ground_normals[p]=normals[v,u]
+                for index,face in enumerate(hydrology.FACES):
+                    cut = self.shore.get((i,j,index))
+                    if cut is not None:
+                        for role,part in cut:
+                            for tri in hydrology.triangles(part):
+                                positions = [(x,s-depth,z) for x,z,s,depth,*_ in tri]
+                                if role=='RiverBed':
+                                    shades = tuple(rgb((107,90,69),(165,147,109),p[6]) for p in tri)
+                                elif role=='WetBank':
+                                    shades = tuple(rgb((129,99,69),(180,147,103),p[6]) for p in tri)
+                                else:
+                                    shades = tuple(tuple(round(self.sample(c,p[0],p[1])) for c in color.transpose(2,0,1)) for p in tri)
+                                emit(role,positions,shades)
+                    elif (j,i) in holes:
+                        poly=sh.Polygon([pts[v][::2] for v in face])
+                        for shape in sh.get_parts(sh.constrained_delaunay_triangles(poly.difference(drains))):
+                            if shape.area < 1e-8:
+                                continue
+                            coords = list(shape.exterior.coords)[:3]
+                            if shape.exterior.is_ccw:
+                                coords.reverse()
+                            emit("Ground",[(x,self.height(x,z),z) for x,z in coords],colors[0])
+                    else:
+                        k.face('Ground',tuple(colors[v] for v in face),*(pts[v] for v in face))
         if self.canyon:
             self.canyon.dress(self,k)
         h = self.height
         surface(
-            k, self.standard, "Road", pal.get("road", (115, 107, 99)), lambda x, z: h(x, z) + 0.095, 2.5
+            k, self.standard, "Road", pal.get("road", (115, 107, 99)), lambda x, z: pavement.level(self,x,z), 2.5
         )
         surface(
-            k, self.walk, "Paving", pal.get("paving", (202, 175, 139)), lambda x, z: h(x, z) + 0.28, 3
+            k, self.walk, "Paving", pal.get("paving", (202, 175, 139)), lambda x, z: pavement.walk_level(self,x,z), 3
         )
-        surface(k, self.curb, "Curb", (216, 197, 159), lambda x, z: h(x, z) + 0.28, 2)
+        surface(k, self.curb, "Curb", (216, 197, 159), lambda x, z: pavement.walk_level(self,x,z), 2)
         edges(
             k,
             self.street,
             "CurbSide",
             (156, 136, 112),
-            lambda x, z: h(x, z) + 0.09,
-            lambda x, z: h(x, z) + 0.28,
+            lambda x, z: pavement.level(self,x,z)-.005,
+            lambda x, z: pavement.walk_level(self,x,z),
         )
         edges(
             k,
@@ -278,7 +313,7 @@ class Ground:
             "CurbSide",
             (145, 137, 126),
             lambda x, z: h(x, z) - 0.17,
-            lambda x, z: h(x, z) + 0.28,
+            lambda x, z: pavement.walk_level(self,x,z),
         )
         pavement.detail(self, k, surface)
         for road, line in zip(self.t_roads, self.lines):
@@ -287,7 +322,7 @@ class Ground:
                     p = sh.LineString([line.interpolate(s), line.interpolate(s + 2.75)]).buffer(
                         0.10, cap_style="flat"
                     )
-                    surface(k, p, "Marking", (252, 210, 99), lambda x, z: h(x, z) + 0.113)
+                    surface(k, p, "Marking", (252, 210, 99), lambda x, z: pavement.level(self,x,z) + 0.018)
             for dist in road.get("crossings", []):
                 a, b = line.interpolate(dist), line.interpolate(dist + 0.5)
                 yaw = math.degrees(math.atan2(b.x - a.x, b.y - a.y))
@@ -300,66 +335,14 @@ class Ground:
                         (244, 234, 199),
                         lambda x, z: pavement.level(self, x, z) + 0.025,
                     )
-        for shape, r in self.water:
-            level = r["level"]
-
-            def water_color(x, z):
-                depth = max(0, level - h(x, z))
-                return tuple(
-                    rgb(
-                        r.get("shallow", pal.get("water", (48, 147, 162))),
-                        r.get("deep", pal.get("water", (48, 147, 162))),
-                        min(1, depth / max(0.1, r.get("depth", 3))),
-                    )
-                )
-
-            surface(k, shape, "Water", water_color, lambda x, z: level, 3)
-            if "flow" in r:
-                ux, uz = r["flow"]
-                size = math.hypot(ux, uz)
-                if size == 0:
-                    raise ValueError("flow needs a direction")
-                ux /= size
-                uz /= size
-                left, top, right, bottom = shape.bounds
-                for x in np.arange(left, right, 4.2):
-                    for z in np.arange(top, bottom, 4.8):
-                        if not shape.contains(sh.Point(x, z).buffer(1.5)):
-                            continue
-                        a = x + 0.51 * cos(z)
-                        b = z + 0.52 * sin(x)
-                        k.face(
-                            "Foam",
-                            (147, 199, 201),
-                            (a, level + 0.014, b),
-                            (a + ux - uz * 0.045, level + 0.016, b + uz + ux * 0.045),
-                            (a + ux * 1.65, level + 0.014, b + uz * 1.65),
-                            (a + ux + uz * 0.045, level + 0.016, b + uz - ux * 0.045),
-                        )
-            surface(
-                k,
-                shape.difference(shape.buffer(-0.27)),
-                "Foam",
-                (192, 228, 212),
-                lambda x, z: level + 0.022,
-            )
-            for x, z, w, drop in r.get("falls", []):
-                for j in range(9):
-                    u = x + w * (j / 9 - 0.5)
-                    v = u + w / 9
-                    k.face(
-                        "Falls",
-                        tint((113, 202, 218), 1 + 0.13 * cos(j * 3)),
-                        (u, level + drop, z),
-                        (v, level + drop, z),
-                        (v, level, z + 1 + sin(j) * 0.16),
-                        (u, level, z + 1 + sin(j) * 0.16),
-                    )
-                surface(
-                    k,
-                    sh.Point(x, z + 1).buffer(w * 0.48),
-                    "Foam",
-                    (208, 241, 232),
-                    lambda x, z: level + 0.06,
-                )
+        for i,reach in enumerate(self.reaches):
+            reach.draw(self,k,self.seed+327+i,self.stud)
+        if self.talus:
+            import ranges
+            ranges.scatter(k,self.talus,self.stud)
+        from ground_section import support
+        for role,thickness in self.t.get("sectionDepth",{}).items():
+            if role not in ("Road","Paving","Curb","Ground"):raise ValueError("Unknown road or terrain surface")
+            support(k,role,thickness)
         return k
+

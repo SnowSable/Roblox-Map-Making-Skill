@@ -35,6 +35,8 @@ def png(n, data):
     )
 
 
+from functools import lru_cache
+@lru_cache(maxsize=12)
 def bark(cherry, species=None):
     """Periodic vertical grain and short horizontal lenticels."""
     n = 256
@@ -73,6 +75,7 @@ def bark(cherry, species=None):
     return png(n, out)
 
 
+@lru_cache(maxsize=12)
 def atlas(kind, species=None):
     """Four independently composed RGBA sprays. Every cell starts at the bottom middle."""
     n = 512
@@ -86,6 +89,15 @@ def atlas(kind, species=None):
         "pine": (49, 116, 83),
     }.get(kind, (255, 185, 204))
     base = {"autumn": (225, 112, 28), "maple": (192, 53, 42), "birch": (138, 176, 70)}.get(species, base)
+    if species == "palm":
+        # Shape is geometric. Axial midrib and veins belong to each individual leaflet.
+        pixels=bytearray()
+        for v in range(128):
+            for u in range(128):
+                f=abs(u-63.5)/64
+                tone=1-.18*f+.18*(f<.045)+.047*sin(v*.38+f*16)+.044*sin(f*48)
+                pixels.extend((int(86*tone),int(149*tone),int(59*tone),255))
+        return png(128,pixels)
     pixels = bytearray(bytes((*base, 0)) * n**2)
 
     def dab(x, y, r, col):
@@ -207,10 +219,15 @@ EXTRA_TREES = {
     "autumn": "garden",
     "snowpine": "pine",
     "palm": "woodland",
+    "scrub": "woodland",
 }
 
 
-def natural(kind, seed, height, density, far):
+def natural(kind, seed, height, density, far, damage=0, windward=-1):
+    if not 0<=damage<=1:raise ValueError('damage must be between 0 and 1')
+    def broken(angle, index):
+        return damage>0 and cos(angle)*windward>.1 and (index*.61803399+.31)%1<damage
+
     species = kind
     kind = EXTRA_TREES.get(species, species)
     k = Kit()
@@ -258,15 +275,20 @@ def natural(kind, seed, height, density, far):
         color = round(min(255, (182 + origin[1] * 75) * foliage.uniform(0.84, 1.15)))
         tile = foliage.randrange(4)
         u, v = (tile % 2) * 0.5, (tile // 2) * 0.5
-        for sign in (1, -1):
-            offset = add(mul(left, sign), mul(normal, size * 0.145))
-            end = add(origin, mul(axis, size))
-            k.face("Foliage", (color,) * 3, origin, add(origin, offset), add(end, offset), end)
-            mid, edge = u + 0.25, u + 0.25 - sign * 0.244
-            low, high = v + 0.499, v + 0.006
-            k.uv["Foliage"].extend(
-                [(mid, low), (edge, low), (edge, high), (mid, low), (edge, high), (mid, high)]
-            )
+        # Six unique corners. The inner crease and both sides must share endpoints.
+        end = add(origin, mul(axis, size))
+        p = [origin,end]
+        for sign in (1,-1):
+            offset=add(mul(left,sign),mul(normal,size*.145))
+            p.extend([add(origin,offset),add(end,offset)])
+        uv=[(u+.25,v+.499),(u+.25,v+.006),(u+.006,v+.499),(u+.006,v+.006),
+            (u+.494,v+.499),(u+.494,v+.006)]
+        for face in ((0,2,3),(0,3,1),(0,5,4),(0,1,5),(2,4,5),(2,5,3),(0,4,2),(1,3,5)):
+            k.face("Foliage",(color,)*3,*(p[t] for t in reversed(face)))
+            coords=[uv[t] for t in face]
+            if face[0]==0 and face[1]==4:coords[0]=(u+.25,v+.487)
+            if face[0]==1:coords[0]=(u+.25,v+.018)
+            k.uv["Foliage"].extend(reversed(coords))
 
     def path(a, b, steps, bow=0.0, noise=0.012):
         pts = [a]
@@ -304,6 +326,8 @@ def natural(kind, seed, height, density, far):
                 angle + sin(t * 7) * 0.9, (0.039 if cherry else 0.016) * t, 0.036 + t * (fork_y - 0.036)
             )
         )
+    if species=="scrub":
+        trunk=[(x,y*.28,z) for x,y,z in trunk]
     stem(trunk, radius, radius * 0.78 if forked else 0.002, 12 if not far else 7, flare=True)
     for j in range(7 if not far else 4):
         a = j * tau / (4 if far else 7) + angle
@@ -328,14 +352,34 @@ def natural(kind, seed, height, density, far):
                 add(trunk[-1], radial(angle, extent * t, 0.13 * sin(t * pi) + (0.12 - 0.024 * j) * t))
                 for t in (0, 0.25, 0.5, 0.75, 1)
             ]
+            if broken(angle,j):
+                stem(frond[:2],.006,.003,4)
+                continue
             stem(frond, 0.006, 0.001, 4)
-            for p in frond:
+            count = 9 if far else 15
+            for m in range(1,count):
+                u=m/count
+                a=min(3,int(4*u))
+                p=mix(frond[a],frond[a+1],4*u-a)
                 for s in (-1, 1):
-                    spray(p, radial(angle + s * 1.23, 1, -0.78), 0.148)
+                    length=extent*(.09+.26*sin(u*pi)**.65)*foliage.uniform(.91,1.09)
+                    direction=radial(angle+s*(1.3-.88*u),length,-length*(.34+.65*u))
+                    half=mul(radial(angle-.8*s,1,0),extent*.45/count)
+                    lift=(0,length*.054,0)
+                    end=add(p,direction)
+                    points=[p,end]
+                    for sign in (1,-1):
+                        points.extend([add(p,add(mul(half,sign),lift)),add(end,add(mul(half,.14*sign),mul(lift,.28)))])
+                    tone=foliage.randint(191,250)
+                    uv=[(.5,.96),(.5,.04),(.01,1),(.43,0),(.99,1),(.57,0)]
+                    for face in ((0,2,3),(0,3,1),(0,5,4),(0,1,5),(2,4,5),(2,5,3),(0,4,2),(1,3,5)):
+                        ordered=face if s>0 else face[::-1]
+                        k.face("Foliage",(tone,)*3,*(points[t] for t in ordered))
+                        k.uv["Foliage"].extend(uv[t] for t in ordered)
     elif kind == "pine":
         for level in range(10):
             t = level / 9
-            y = 0.195 + t * 0.702
+            y = 0.271 + t * 0.626  # Leave room for the downward sweep and needle cards.
             idx = (y - 0.036) / (0.93 - 0.036) * 9
             start = mix(trunk[int(idx) + 1], trunk[int(idx) + 2], idx % 1)
             count = 5 if far else 7
@@ -349,6 +393,9 @@ def natural(kind, seed, height, density, far):
                     add(start, radial(a, length * u, length * (tilt * u - 0.12 * sin(pi * u))))
                     for u in (0.32, 0.68, 1)
                 ]
+                if broken(a,j+level*5):
+                    stem(limb[:2],.005,.002,4)
+                    continue
                 stem(limb, 0.006 * (1 - t) + 0.0015, 0.0008, 3 if far else 4)
                 for node in limb[1::2] if far else limb:
                     amount = max(1, int((2.5 if far else 3.35) * density + foliage.random()))
@@ -359,6 +406,12 @@ def natural(kind, seed, height, density, far):
                         spray(node, radial(direction, 1, pitch), size)
         for i in range(7):
             spray(trunk[-1], radial(i * 2.4, 0.24, 1), 0.071)
+    elif species=="scrub":
+        for j in range(14):
+            a=angle+2.4*j
+            base=trunk[1+j%2]
+            end=add(base,radial(a,rng.uniform(.65,1.04),rng.uniform(.24,.66)))
+            branches.append((base,end,a,.016))
     elif forked:
         arms = 4 if cherry else 2
         for j in range(arms):
@@ -386,6 +439,9 @@ def natural(kind, seed, height, density, far):
             rise = (0.055 + 0.137 * t if golden else 0.047 + 0.065 * t) * rng.uniform(0.7, 1.3)
             branches.append((base, add(base, radial(a, length, rise)), a, 0.009 - 0.006 * t))
     for root, end, a, r in branches:
+        if broken(a,int(abs(a)*10)):
+            stem([root,mix(root,end,.37)],r,.004,4)
+            continue
         limb = path(root, end, 4, -0.022 if cherry else -0.013)
         stem(limb, r, 0.0016, 4 if far else 6)
         for j in range(2 if far else 1, 5):
@@ -684,3 +740,15 @@ if __name__ == "__main__":
             {"files": list(map(str, paths)), "triangles": {g: len(t) for g, t in kit.groups.items()}}
         )
     )
+
+def habit(kit,height,age,exposure):
+    """Deform each shared point consistently while keeping root contact and UVs."""
+    scale={"young":.65,"adult":1,"old":1.18}[age]
+    if not -1<=exposure<=1:raise ValueError("exposure must be signed and normalised")
+    def drift(p):
+        x,y,z=p
+        f=max(0,y/height)
+        return (x*scale+exposure*.29*height*f*f, y*(1-.08*abs(exposure)*f), z*scale)
+    for group,faces in list(kit.groups.items()):
+        kit.groups[group]=[]
+        for tri,normal,col in faces:kit.face(group,col,*map(drift,tri))

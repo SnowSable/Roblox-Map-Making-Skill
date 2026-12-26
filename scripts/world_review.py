@@ -163,6 +163,9 @@ def routes(folder, plan, brief, scene):
     visible = [v for v in obs if v.visible]
     cfg = brief.get("balance", {})
     speed = cfg.get("speed", 16)
+    follow=cfg.get("cameraDistance",6)
+    diameter=cfg.get("cameraDiameter",.45)
+    if follow<0 or diameter<0:raise ValueError("Invalid camera boom size")
     if speed <= 0:
         raise ValueError("speed must be positive")
     threats = cfg.get("threats", [])
@@ -187,7 +190,7 @@ def routes(folder, plan, brief, scene):
             dist = math.dist(a, b)
             length += dist
             n = max(1, math.ceil(dist / 4))
-            for i in range(n):
+            for i in range(n+1):
                 p = [x + (y - x) * i / n for x, y in zip(a, b)]
                 eye = lift(p, 4.6)
                 exposed = sum(clear(t, eye) for t in threats) / len(threats) if threats else None
@@ -203,21 +206,27 @@ def routes(folder, plan, brief, scene):
                     for j in range(8)
                 )
                 camera = [
-                    eye[0] - (b[0] - a[0]) * 6 / max(0.1, dist),
+                    eye[0] - (b[0] - a[0]) * follow / max(0.1, dist),
                     eye[1] + 2,
-                    eye[2] - (b[2] - a[2]) * 6 / max(0.1, dist),
+                    eye[2] - (b[2] - a[2]) * follow / max(0.1, dist),
                 ]
+                reverse=[2*eye[0]-camera[0],camera[1],2*eye[2]-camera[2]]
+                def obstructed(end):
+                    return any(box.covers(lift(eye,-diameter/2),lift(end,-diameter/2),diameter,diameter) for box in obs)
                 samples.append(
                     dict(
                         xyz=p,
                         exposed=exposed,
                         cover=nearby / 8,
-                        cameraBlocked=not clear(eye, camera, obs),
+                        cameraBlocked=obstructed(camera),
+                        reverseBlocked=obstructed(reverse),
                         objectiveVisible=clear(eye, focus) if focus else None,
                     )
                 )
         if not samples:
             continue
+        for key in ("cameraBlocked","reverseBlocked"):
+            if any(x[key] for x in samples):warnings.append([route["id"],key,next(x["xyz"] for x in samples if x[key])])
         if samples[0]["exposed"]:
             warnings.append([route["id"], "start visible from threat"])
         times[route["id"]] = round(length / speed, 2)
@@ -226,6 +235,8 @@ def routes(folder, plan, brief, scene):
                 id=route["id"],
                 seconds=times[route["id"]],
                 length=length,
+                longestLegSeconds=round(max(math.dist(a,b) for a,b in zip(pts,pts[1:]))/speed,2),
+                changesOfView=sum(x["objectiveVisible"]!=y["objectiveVisible"] for x,y in zip(samples,samples[1:])),
                 perRig={
                     r["id"]: round(length / max(0.01, cfg.get("speeds", {}).get(r["id"], speed)), 2)
                     for r in roster

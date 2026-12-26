@@ -77,9 +77,13 @@ def infer(brief):
     chosen = brief.get("style", "auto")
     if chosen == "auto":
         chosen = votes.most_common(1)[0][0] if sum(votes.values()) else "stylized"
-    if chosen not in STYLES:
-        raise ValueError("unknown art style " + chosen)
-    values = dict(zip(("trees", "detail", "materials", "windows", "terrain", "light"), STYLES[chosen]))
+    custom = chosen not in STYLES
+    basis = "stylized" if custom else chosen
+    if custom or brief.get("style","auto")=="auto":
+        basis = brief.get("artDirection",{}).get("basis",basis)
+    if basis not in STYLES:
+        raise ValueError("Choose a supported rendering basis for the custom style")
+    values = dict(zip(("trees", "detail", "materials", "windows", "terrain", "light"), STYLES[basis]))
     values["grass"] = (
         "blades" if values["detail"] == "high" else "tufts" if values["detail"] == "medium" else "patch"
     )
@@ -106,8 +110,12 @@ def infer(brief):
             values[key] = val
     values.update(brief.get("features", {}))
     values.update(visual_quality.features(visual_quality.mode(brief.get("quality","auto"))))
+    values.update(language(brief,values))
     return {
         "style": chosen,
+        "basis":basis,
+        "language":brief.get("artDirection",{}),
+        "needsDesign":custom and not brief.get("artDirection"),
         "features": values,
         "evidence": evidence,
         "votes": dict(votes),
@@ -122,7 +130,24 @@ def directions(art, obj, brief):
         **obj.get("features", {}),
     }
     opts.update(visual_quality.features(art['features'].get('quality','auto')))
+    opts.update(language(brief,opts,obj))
     return opts
+
+
+def language(brief,features,obj=None):
+    """Cost tier sets density. Preserve authored shape, palette and finish choices."""
+    if not (brief.get('design') or brief.get('artDirection')):
+        return {}
+    choices={**brief.get('features',{}),**brief.get('artDirection',{}).get('features',{})}
+    if obj:
+        choices.update(brief.get('zones',{}).get(obj.get('zone'),{}))
+        choices.update(obj.get('features',{}))
+    out={k:v for k,v in choices.items() if k in ('trees','windows','light','materials','terrain','grass')}
+    if features.get('studs'):
+        out.update(trees='stud',grass='stepped' if features.get('quality')=='studhigh' else 'ground')
+    if features.get('quality') in visual_quality.FLAT:
+        out.update(grass='ground',materials='flat',terrain='flat')
+    return out
 
 
 def simple_tree(form, kind, height, seed, far):

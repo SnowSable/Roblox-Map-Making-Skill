@@ -1,0 +1,253 @@
+{
+ "name": "09 Karst aqueduct",
+ "brief": "Cave gallery, wet invert, underground supply, shaft, outlet and optional dry bypass",
+ "failure": "Water rising without a cause, missing ceilings, leaking retaining walls",
+ "quality": "high",
+ "seed": 819,
+ "rig": {
+  "height": 7.35,
+  "width": 3.3,
+  "grade": 0.36
+ },
+ "profile": "desktop",
+ "evidence": [
+  "P0034",
+  "P0035",
+  "P0042",
+  "P0140"
+ ],
+ "views": [
+  {
+   "name": "Approach",
+   "eye": [
+    0,
+    5.4,
+    30
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Choice",
+   "eye": [
+    0.0,
+    5.35,
+    7.0
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Arrival",
+   "eye": [
+    0,
+    5.2,
+    -12
+   ],
+   "target": [
+    0,
+    5,
+    -23
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Reverse",
+   "eye": [
+    0,
+    5,
+    -13
+   ],
+   "target": [
+    0,
+    3,
+    30
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Overview",
+   "eye": [
+    57,
+    64,
+    76
+   ],
+   "target": [
+    0,
+    7,
+    0
+   ],
+   "fov": 66
+  }
+ ],
+ "operations": [
+  {
+   "id": "Box0",
+   "type": "box",
+   "at": [
+    0,
+    -0.08,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.0,
+     0
+    ],
+    "sz": [
+     74,
+     2,
+     82
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Route1",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      0,
+      0,
+      30
+     ],
+     [
+      0,
+      0,
+      -16
+     ]
+    ],
+    "wet": false
+   }
+  },
+  {
+   "id": "Tunnel2",
+   "type": "tunnel",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 53,
+    "width": 23
+   }
+  },
+  {
+   "id": "Water3",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      -7,
+      2,
+      -27
+     ],
+     [
+      -7,
+      1,
+      -10
+     ],
+     [
+      -7,
+      0.32,
+      10
+     ],
+     [
+      -7,
+      0.12,
+      37
+     ]
+    ],
+    "width": 4
+   }
+  },
+  {
+   "id": "Bank4",
+   "type": "bank",
+   "at": [
+    -19,
+    0,
+    -2
+   ],
+   "yaw": 0,
+   "params": {
+    "h": 19,
+    "d": 58
+   }
+  },
+  {
+   "id": "Bank5",
+   "type": "bank",
+   "at": [
+    19,
+    0,
+    -2
+   ],
+   "yaw": 0,
+   "params": {
+    "h": 20,
+    "d": 58
+   }
+  },
+  {
+   "id": "Tunnel6",
+   "type": "tunnel",
+   "at": [
+    0,
+    0,
+    -34
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 16,
+    "width": 15,
+    "rise": 4
+   }
+  },
+  {
+   "id": "Beacon7",
+   "type": "beacon",
+   "at": [
+    17,
+    15,
+    -2
+   ],
+   "yaw": 0,
+   "params": {
+    "h": 12,
+    "dial": false
+   }
+  }
+ ]
+}

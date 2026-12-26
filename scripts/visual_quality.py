@@ -95,7 +95,7 @@ def features(q):
         return {}
     if q in STUD_MODES:
         return dict(
-            features(base(q)), quality=q, trees="stud", grass="ground", studs=True
+            features(base(q)), quality=q, trees="stud", grass="stepped" if q=="studhigh" else "ground", studs=True
         )
     level = "low" if q in FLAT else q
     trees, grass, windows, materials, light = {
@@ -125,9 +125,9 @@ def surface(o, q, profile):
     q = base(q)
     if q == "auto":
         return
-    if q == "high" and o.get("style") != "shoji" and "masonry" not in o:
+    if q == "high" and o.get("style") != "shoji" and not o.get("wallFinish") and "masonry" not in o:
         o["masonry"] = "brick"
-    if q == "medium" or q in FLAT or profile == "low_mobile":
+    if q == "medium" or q in FLAT:
         o["relief"] = False
     if q in FLAT:
         o["pipes"] = False
@@ -148,7 +148,7 @@ def roads(settings, q):
         return
     if q in FLAT:
         palette = dict(settings.get("palette", {}))
-        if not stud:
+        if not stud and not (settings.get("design") or settings.get("artDirection")):
             palette.update(grass=[91, 164, 72] if q == "low" else [80, 246, 42])
         palette.setdefault("road", [83, 87, 94])
         settings["palette"] = palette

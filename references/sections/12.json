@@ -1,0 +1,630 @@
+{
+ "name": "12 Volcanic coastal route",
+ "brief": "Bare headland, tide line, lighthouse, harbour fog, no clock or snow",
+ "failure": "Generic clock tower appearing despite the exclusion",
+ "quality": "high",
+ "seed": 822,
+ "rig": {
+  "height": 7.35,
+  "width": 3.3,
+  "grade": 0.36
+ },
+ "profile": "desktop",
+ "evidence": [
+  "P0008",
+  "P0038",
+  "P0039"
+ ],
+ "views": [
+  {
+   "name": "Approach",
+   "eye": [
+    0,
+    5.4,
+    30
+   ],
+   "target": [
+    0,
+    16,
+    -21
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Choice",
+   "eye": [
+    0.0,
+    5.35,
+    7.0
+   ],
+   "target": [
+    0,
+    16,
+    -21
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Arrival",
+   "eye": [
+    0,
+    5.2,
+    -12
+   ],
+   "target": [
+    0,
+    5,
+    -23
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Reverse",
+   "eye": [
+    0,
+    5,
+    -13
+   ],
+   "target": [
+    0,
+    3,
+    30
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Overview",
+   "eye": [
+    57,
+    64,
+    76
+   ],
+   "target": [
+    0,
+    7,
+    0
+   ],
+   "fov": 66
+  },
+  {
+   "name": "Bend",
+   "eye": [
+    5,
+    25,
+    6
+   ],
+   "target": [
+    3,
+    0,
+    2
+   ],
+   "fov": 64
+  },
+  {
+   "name": "Grazing",
+   "eye": [
+    1,
+    1.1,
+    16
+   ],
+   "target": [
+    4,
+    0.1,
+    -3
+   ],
+   "fov": 64
+  },
+  {
+   "name": "Shore",
+   "eye": [
+    20,
+    11,
+    12
+   ],
+   "target": [
+    3,
+    0,
+    4
+   ],
+   "fov": 64
+  }
+ ],
+ "operations": [
+  {
+   "id": "Box0",
+   "type": "box",
+   "at": [
+    -12,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -3.0,
+     0
+    ],
+    "sz": [
+     47,
+     6,
+     82
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Bank1",
+   "type": "bank",
+   "at": [
+    -25,
+    0,
+    -4
+   ],
+   "yaw": 0,
+   "params": {
+    "h": 16,
+    "kind": "lava"
+   }
+  },
+  {
+   "id": "Water2",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      25,
+      -2.8,
+      41
+     ],
+     [
+      25,
+      -2.8,
+      -41
+     ]
+    ],
+    "width": 27
+   }
+  },
+  {
+   "id": "Beacon3",
+   "type": "beacon",
+   "at": [
+    0,
+    0,
+    -21
+   ],
+   "yaw": 0,
+   "params": {
+    "h": 25,
+    "dial": false
+   }
+  },
+  {
+   "id": "Route4",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      0,
+      0,
+      30
+     ],
+     [
+      4,
+      0,
+      2
+     ],
+     [
+      0,
+      0,
+      -14
+     ]
+    ]
+   }
+  },
+  {
+   "id": "scree5",
+   "type": "scree",
+   "at": [
+    12,
+    -2.88,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 79,
+    "count": 68,
+    "spread": 1.25,
+    "scale": 3.9
+   }
+  },
+  {
+   "id": "scree6",
+   "type": "scree",
+   "at": [
+    15,
+    -2.88,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 79,
+    "count": 56,
+    "scale": 1.62
+   }
+  },
+  {
+   "id": "scree7",
+   "type": "scree",
+   "at": [
+    -15,
+    0,
+    -4
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 33,
+    "count": 28,
+    "scale": 2.25
+   }
+  },
+  {
+   "id": "scree8",
+   "type": "scree",
+   "at": [
+    -10,
+    0,
+    -9
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 16,
+    "count": 21,
+    "scale": 0.82
+   }
+  },
+  {
+   "id": "bank9",
+   "type": "bank",
+   "at": [
+    -27,
+    0,
+    20
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 11,
+    "d": 16,
+    "h": 8,
+    "kind": "lava"
+   }
+  },
+  {
+   "id": "bank10",
+   "type": "bank",
+   "at": [
+    -18,
+    0,
+    -28
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 12,
+    "d": 17,
+    "h": 11,
+    "kind": "lava"
+   }
+  },
+  {
+   "id": "post11",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": -28,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post12",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": -23,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post13",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": -18,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post14",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": -13,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post15",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": -8,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post16",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": -3,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post17",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": 2,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post18",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": 7,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post19",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": 12,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post20",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": 17,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post21",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": 22,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post22",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": 27,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "post23",
+   "type": "post",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "x": 10,
+    "z": 32,
+    "y": -0.08,
+    "top": 2.56,
+    "w": 0.38,
+    "role": "Post"
+   }
+  },
+  {
+   "id": "beam24",
+   "type": "beam",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Brace",
+    "col": [
+     112,
+     76,
+     47
+    ],
+    "a": [
+     10,
+     1,
+     -28
+    ],
+    "b": [
+     10,
+     1,
+     32
+    ],
+    "w": 0.21
+   }
+  },
+  {
+   "id": "beam25",
+   "type": "beam",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Brace",
+    "col": [
+     112,
+     76,
+     47
+    ],
+    "a": [
+     10,
+     2.25,
+     -28
+    ],
+    "b": [
+     10,
+     2.25,
+     32
+    ],
+    "w": 0.21
+   }
+  }
+ ]
+}

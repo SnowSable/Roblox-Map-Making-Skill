@@ -1,0 +1,497 @@
+{
+ "name": "14 Connected zone course",
+ "brief": "Woodland, mesa and snowy pass with water and one continuous playable lane",
+ "failure": "Broken zone seam, wrong biome order or shortcut changing progression",
+ "quality": "high",
+ "seed": 824,
+ "rig": {
+  "height": 7.35,
+  "width": 3.3,
+  "grade": 0.36
+ },
+ "profile": "desktop",
+ "evidence": [
+  "P0053",
+  "P0098",
+  "P0155"
+ ],
+ "views": [
+  {
+   "name": "Approach",
+   "eye": [
+    0,
+    5.4,
+    64
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Choice",
+   "eye": [
+    0.0,
+    5.35,
+    0.0
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Arrival",
+   "eye": [
+    0,
+    5.2,
+    -55
+   ],
+   "target": [
+    -18,
+    5,
+    -45
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Reverse",
+   "eye": [
+    0,
+    5,
+    -61
+   ],
+   "target": [
+    0,
+    3,
+    64
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Overview",
+   "eye": [
+    57,
+    64,
+    76
+   ],
+   "target": [
+    0,
+    7,
+    0
+   ],
+   "fov": 66
+  }
+ ],
+ "operations": [
+  {
+   "id": "Box0",
+   "type": "box",
+   "at": [
+    0,
+    -0.1,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -0.3,
+     0
+    ],
+    "sz": [
+     74,
+     0.6,
+     142
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Route1",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      0,
+      0,
+      64
+     ],
+     [
+      0,
+      0,
+      -64
+     ]
+    ]
+   }
+  },
+  {
+   "id": "Meadow2",
+   "type": "meadow",
+   "at": [
+    -11,
+    0,
+    46
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 13,
+    "d": 38
+   }
+  },
+  {
+   "id": "Grove3",
+   "type": "grove",
+   "at": [
+    -12.0,
+    0,
+    62
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "young",
+    "wind": 0.35,
+    "h": 13
+   }
+  },
+  {
+   "id": "Grove4",
+   "type": "grove",
+   "at": [
+    -10.636053859761478,
+    0,
+    55
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "adult",
+    "wind": 0.1891058070538489,
+    "h": 14
+   }
+  },
+  {
+   "id": "Grove5",
+   "type": "grove",
+   "at": [
+    -13.135203742961892,
+    0,
+    48
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "old",
+    "wind": -0.14565139279149983,
+    "h": 15
+   }
+  },
+  {
+   "id": "Grove6",
+   "type": "grove",
+   "at": [
+    -12.419123247298389,
+    0,
+    41
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "young",
+    "wind": -0.3464973738101559,
+    "h": 13
+   }
+  },
+  {
+   "id": "Grove7",
+   "type": "grove",
+   "at": [
+    -10.515962630064926,
+    0,
+    34
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "adult",
+    "wind": -0.22877526730226416,
+    "h": 14
+   }
+  },
+  {
+   "id": "Grove8",
+   "type": "grove",
+   "at": [
+    -12.816031666334055,
+    0,
+    27
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "old",
+    "wind": 0.09928176491212919,
+    "h": 15
+   }
+  },
+  {
+   "id": "Bank9",
+   "type": "bank",
+   "at": [
+    -25,
+    -0.1,
+    46
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 14,
+    "d": 46,
+    "h": 11,
+    "kind": "soil",
+    "snow": false
+   }
+  },
+  {
+   "id": "Bank10",
+   "type": "bank",
+   "at": [
+    -25,
+    -0.1,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 14,
+    "d": 46,
+    "h": 14,
+    "kind": "mesa",
+    "snow": false
+   }
+  },
+  {
+   "id": "Bank11",
+   "type": "bank",
+   "at": [
+    -25,
+    -0.1,
+    -46
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 14,
+    "d": 46,
+    "h": 17,
+    "kind": "ice",
+    "snow": true
+   }
+  },
+  {
+   "id": "Meadow12",
+   "type": "meadow",
+   "at": [
+    11,
+    0,
+    46
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 13,
+    "d": 38
+   }
+  },
+  {
+   "id": "Grove13",
+   "type": "grove",
+   "at": [
+    12.0,
+    0,
+    62
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "young",
+    "wind": 0.35,
+    "h": 13
+   }
+  },
+  {
+   "id": "Grove14",
+   "type": "grove",
+   "at": [
+    13.363946140238522,
+    0,
+    55
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "adult",
+    "wind": 0.1891058070538489,
+    "h": 14
+   }
+  },
+  {
+   "id": "Grove15",
+   "type": "grove",
+   "at": [
+    10.864796257038108,
+    0,
+    48
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "old",
+    "wind": -0.14565139279149983,
+    "h": 15
+   }
+  },
+  {
+   "id": "Grove16",
+   "type": "grove",
+   "at": [
+    11.580876752701611,
+    0,
+    41
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "young",
+    "wind": -0.3464973738101559,
+    "h": 13
+   }
+  },
+  {
+   "id": "Grove17",
+   "type": "grove",
+   "at": [
+    13.484037369935074,
+    0,
+    34
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "adult",
+    "wind": -0.22877526730226416,
+    "h": 14
+   }
+  },
+  {
+   "id": "Grove18",
+   "type": "grove",
+   "at": [
+    11.183968333665945,
+    0,
+    27
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "oak",
+    "age": "old",
+    "wind": 0.09928176491212919,
+    "h": 15
+   }
+  },
+  {
+   "id": "Bank19",
+   "type": "bank",
+   "at": [
+    25,
+    -0.1,
+    46
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 14,
+    "d": 46,
+    "h": 11,
+    "kind": "soil",
+    "snow": false
+   }
+  },
+  {
+   "id": "Bank20",
+   "type": "bank",
+   "at": [
+    25,
+    -0.1,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 14,
+    "d": 46,
+    "h": 14,
+    "kind": "mesa",
+    "snow": false
+   }
+  },
+  {
+   "id": "Bank21",
+   "type": "bank",
+   "at": [
+    25,
+    -0.1,
+    -46
+   ],
+   "yaw": 0,
+   "params": {
+    "w": 14,
+    "d": 46,
+    "h": 17,
+    "kind": "ice",
+    "snow": true
+   }
+  },
+  {
+   "id": "Water22",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      -14,
+      0.15,
+      25
+     ],
+     [
+      -14,
+      0.1,
+      -24
+     ],
+     [
+      -14,
+      0.08,
+      -66
+     ]
+    ],
+    "width": 4
+   }
+  }
+ ]
+}

@@ -111,32 +111,9 @@ def age(k, amount, tier, seed):
 
 
 def tiles(k, c, p, q, r, s, style, rng):
-    # Each tile conforms to its own trapezoid on a slope, with exposed lip and side returns.
-    if style == "metal":
-        tube(k, "Ridge", tint(c, 1.27), p, q, 0.055, n=6)
-        return
-    rows = max(1, math.ceil(math.dist(p, q) / (1.23 if style == "slate" else 1.63)))
-    cols = max(1, math.ceil(math.dist(p, s) / 1.48))
+    from roof_build import patch
+    return patch(k, c, p, q, r, s, style, rng)
 
-    def point(u, t, h):
-        return tuple(
-            (1 - t) * (a + (b - a) * u) + t * (d + (e - d) * u) + (h if i == 1 else 0)
-            for i, (a, b, d, e) in enumerate(zip(p, s, q, r))
-        )
-
-    for j in range(rows):
-        for i in range(cols):
-            u, v = (i + 0.008) / cols, (i + 0.992) / cols
-            t, b = j / rows, (j + 0.997) / rows
-            a1 = point(u, t, 0.112)
-            b1 = point(v, t, 0.112)
-            a2 = point(u, b, 0.039)
-            b2 = point(v, b, 0.039)
-            col = tint(c, rng.uniform(0.82, 1.16))
-            k.face("Shingle", col, a1, a2, b2, b1)
-            k.face("Shingle", tint(col, 0.62), point(u, t, 0), a1, b1, point(v, t, 0))
-            for x, A, B in [(u, a1, a2), (v, b1, b2)]:
-                k.face("Shingle", tint(col, 0.79), A, point(x, t, 0), point(x, b, 0), B)
 
 
 def extras(k, s, w, h, end):
@@ -222,6 +199,9 @@ def mesh(o, tier):
 
     if kind == "backdrop":
         style = o.get("scene", "mountain")
+        if style=='mountain' and not o.get('legacyPeaks'):
+            import ranges
+            return ranges.make(k,o,tier,o.get('stepped',False))
         distance = o.get("radius", 116)
         count = 16 if flat else 32 if not high else 56
         for j in range(count):
@@ -251,6 +231,10 @@ def mesh(o, tier):
                             9,
                         )
             else:
+                if high:
+                    import rock_forms
+                    rock_forms.skyline(k, x, z, r, h, col, j, rng, o)
+                    continue
                 peak = (x, h, z)
                 rad = r * 0.31
 
@@ -399,6 +383,13 @@ def mesh(o, tier):
                         (x + 0.65 * math.sin(a), rng.uniform(0.8, 2.8), z + 0.62 * math.cos(a)),
                     )
                 tube(k, "Pad", green, (x, 0.03, z - 2), (x, 0.09, z - 2), 0.35, 0.41, 10)
+    elif kind == "drain" and high:
+        from pavement import grate
+        grate(k,0,0,0,1,1,lambda x,z:.015)
+    elif kind == "awning" and high:
+        from fabric_build import canopy
+        canopy(k,dict(at=[0,-.18,-3],size=[o.get("width",7.8),.42],span=3,rise=1.04,
+                      fabric="awning",panels=12,color=o.get("color",(145,66,42))))
     elif kind == "streetGraphic":
         from io import BytesIO
         from PIL import ImageDraw, ImageFont

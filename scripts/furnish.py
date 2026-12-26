@@ -3,7 +3,7 @@
 import random
 from math import cos, radians, sin, tau
 
-from kit_geometry import Kit
+from kit_geometry import Kit, tint
 from pieces import tube
 
 # Reserved envelopes include pulled-out chairs and hardware.
@@ -135,17 +135,47 @@ def make(name, style, seed, simple=False, state="kept"):
         rod((x + 0.2, y + 0.1, z), (x + 0.34, y + 0.25, z), 0.04)
         rod((x + 0.34, y + 0.25, z), (x + 0.2, y + 0.4, z), 0.04)
 
+    def cushion(c,x,y,z,w,h,d):
+        if simple:
+            b(c,x,y,z,w,h,d)
+            return
+        # A compressed seat, wrapped sidewall and projecting welt share the same corner radii.
+        last = None
+        def signed(v):
+            return (1 if v>=0 else -1)*abs(v)**.37
+        for rise,radius in ((0,.92),(.34,.981),(.43,1),(.54,.981),(.8,.945),(1,.77)):
+            ring = [(x+signed(cos(a*tau/20))*radius*w/2,y+rise*h,
+                     z+signed(sin(a*tau/20))*radius*d/2) for a in range(20)]
+            if not last:
+                k.face("Fabric",tint(c,.77),*ring)
+            else:
+                for i in range(20):
+                    k.face("Fabric",tint(c,1.16 if rise==.43 else 1),last[i-1],ring[i-1],ring[i],last[i])
+            last=ring
+        k.face("Fabric",c,*reversed(last))
+
     def feet(w, d, h):
         for i in [-1, 1]:
             for j in [-1, 1]:
                 b(wood, i * w / 2, 0, j * d / 2, 0.27, h, 0.27, "Post")
+            if not simple:
+                b(edge,i*w/2,h-.36,0,.19,.33,d-.23,"Board")
+                b(edge,0,h-.36,i*d/2,w-.23,.33,.19,"Board")
 
     def case(w, h, d, n):
-        b(wood, 0, 0, 0, w, h, d, "Counter")
+        foot=.23 if h>1 and not simple else 0
+        b(wood, 0, foot, 0, w, h-foot, d, "Counter")
+        if foot:
+            b(ink,0,0,.12,w-.25,foot,d-.34,"Counter")
         for i in range(n):
-            panel(w * ((i + 0.5) / n - 0.5), 0.23, -d / 2, w / n - 0.11, h - 0.45)
+            if h>.96:
+                center=w*((i+.5)/n-.5)
+                panel(center,.23,-d/2,w/n-.11,h-.45)
+                if not simple:
+                    b(gold,center,h-.62,-d/2-.164,.47,.087,.082,"Hardware")
         b(edge, 0, h, 0, w + 0.25, 0.26, d + 0.28, "Board")
-        b(ink, 0, 0.07, -d / 2, w + 0.05, 0.2, 0.19)
+        if not foot:
+            b(ink, 0, 0.07, -d / 2, w + 0.05, 0.2, 0.19)
 
     def screen(x, y, z, w=2.4, h=1.4):
         b(ink, x, y, z, w, h, 0.26)
@@ -228,15 +258,15 @@ def make(name, style, seed, simple=False, state="kept"):
                             drink(x, y + 0.16, 0.1)
                         elif name == "bookcase":
                             h = rng.uniform(0.9, 1.6)
-                            b(
-                                rng.choice([cloth, cream, wood, edge, (115, 44, 35)]),
-                                x,
-                                y + 0.16,
-                                0.1,
-                                0.5,
-                                h,
-                                0.92,
-                            )
+                            cover = rng.choice([cloth, cream, wood, edge, (115, 44, 35)])
+                            if simple:
+                                b(cover,x,y+.16,.1,.5,h,.92)
+                            else:
+                                b(paper,x,y+.18,.114,.404,h-.047,.83,"BookPages")
+                                b(cover,x,y+.16,-.317,.49,h,.087,"Fabric")
+                                for sign in (-1,1):
+                                    b(cover,x+sign*.226,y+.16,.127,.043,h,.863,"Fabric")
+                                b(gold,x,y+h-.09,-.37,.36,.038,.03,"Gilt")
                             b(gold, x, y + 0.4, -0.37, 0.49, 0.048, 0.03)
                         else:
                             b(
@@ -295,7 +325,11 @@ def make(name, style, seed, simple=False, state="kept"):
                     for dz in [-0.68, 0.68]:
                         b(wood, x + dx, 0, z + dz, 0.17, 1.72, 0.17)
                     b(wood, x + dx, 1.72, z + j * 0.81, 0.17, 2.08, 0.17)
-                b(cloth, x, 1.72, z, 1.84, 0.21, 1.86)
+                cushion(cloth, x, 1.72, z, 1.84, 0.21, 1.86)
+                if not simple:
+                    for sign in (-1,1):
+                        b(wood,x,1.5,z+sign*.68,1.47,.22,.14,"Board")
+                        b(wood,x+sign*.72,1.5,z,.14,.22,1.38,"Board")
                 b(edge, x, 2.86, z + j * 0.81, 1.61, 0.82, 0.19)
                 if name == "dining":
                     pot(paper, x, 2.95, j * 0.92, 0.55, 0.07)
@@ -326,7 +360,7 @@ def make(name, style, seed, simple=False, state="kept"):
                 for x in [-4, 4]:
                     b(wood, x, 1.78, 0, 0.83, 1.15, D - 0.14)
                 for x in [-2.33, 0, 2.33]:
-                    b(cloth, x, 2.37, -0.27, 2.26, 0.24, 3.1)
+                    cushion(cloth, x, 2.37, -0.27, 2.26, 0.24, 3.1)
     elif name == "bath":
         b(paper, -1.9, 0, 0, 4.9, 2, 3.3)
         b(steel, -1.9, 2, 0, 4.4, 0.04, 2.9)

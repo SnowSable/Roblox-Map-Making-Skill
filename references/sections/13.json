@@ -1,0 +1,210 @@
+{
+ "name": "13 Damaged cathedral workshop",
+ "brief": "Rose window, exposed vault, courtyard repair depot and repair phases",
+ "failure": "Unbacked tracery, random damage on every surface and rubble blocking play",
+ "quality": "high",
+ "seed": 823,
+ "rig": {
+  "height": 7.35,
+  "width": 3.3,
+  "grade": 0.36
+ },
+ "profile": "desktop",
+ "evidence": [
+  "P0075",
+  "P0079",
+  "P0082",
+  "P0085"
+ ],
+ "views": [
+  {
+   "name": "Approach",
+   "eye": [
+    0,
+    5.4,
+    30
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Choice",
+   "eye": [
+    0.0,
+    5.35,
+    7.0
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Arrival",
+   "eye": [
+    0,
+    5.2,
+    -12
+   ],
+   "target": [
+    0,
+    5,
+    -23
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Reverse",
+   "eye": [
+    0,
+    5,
+    -13
+   ],
+   "target": [
+    0,
+    3,
+    30
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Overview",
+   "eye": [
+    57,
+    64,
+    76
+   ],
+   "target": [
+    0,
+    7,
+    0
+   ],
+   "fov": 66
+  }
+ ],
+ "operations": [
+  {
+   "id": "Box0",
+   "type": "box",
+   "at": [
+    0,
+    -0.08,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.0,
+     0
+    ],
+    "sz": [
+     74,
+     2,
+     82
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Route1",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      0,
+      0,
+      30
+     ],
+     [
+      0,
+      0,
+      -16
+     ]
+    ],
+    "wet": false
+   }
+  },
+  {
+   "id": "Tunnel2",
+   "type": "tunnel",
+   "at": [
+    0,
+    0,
+    -19
+   ],
+   "yaw": 0,
+   "params": {
+    "length": 30,
+    "width": 22,
+    "rise": 11
+   }
+  },
+  {
+   "id": "Wheel3",
+   "type": "wheel",
+   "at": [
+    0,
+    12,
+    -3.49
+   ],
+   "yaw": 0,
+   "params": {
+    "r": 5.5
+   }
+  },
+  {
+   "id": "Crane4",
+   "type": "crane",
+   "at": [
+    -19,
+    0,
+    -8
+   ],
+   "yaw": 0,
+   "params": {}
+  },
+  {
+   "id": "Awning5",
+   "type": "awning",
+   "at": [
+    15,
+    0,
+    5
+   ],
+   "yaw": 0,
+   "params": {}
+  },
+  {
+   "id": "Room6",
+   "type": "room",
+   "at": [
+    17,
+    0,
+    -20
+   ],
+   "yaw": 0,
+   "params": {
+    "use": "bread"
+   }
+  }
+ ]
+}

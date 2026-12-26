@@ -4,12 +4,40 @@ import math, random
 import shapely as sh
 from shapely.ops import substring
 from kit_geometry import tint
+from construction import prism, report
+
+
+def drain_beds(land):
+    return getattr(land, "drain_mask", sh.Polygon())
+
+
+def walk_level(land, x, z):
+    base = land.height(x,z)
+    if not land.graded:
+        return base + .28
+    p = sh.Point(x,z)
+    distance = land.street.distance(p)
+    # The outer edge stands slightly proud so rain drains toward the carriageway.
+    section = .28 + min(3.0,distance)*.016
+    for cx,cz,tx,tz,halfwidth,run,radius in land.crossfalls:
+        u = abs((x-cx)*tx+(z-cz)*tz)
+        if u > halfwidth+1.55 or abs((z-cz)*tx-(x-cx)*tz)>radius+run or distance > run:
+            continue
+        shoulder = min(1,max(0,(u-halfwidth)/1.55))
+        section = min(section,.104+(section-.104)*max(shoulder,distance/run))
+    return base + section
 
 
 def configure(roads, brief, art):
     text = brief.get("concept", "").lower()
     realistic = art["style"] == "realistic"
     for r in roads:
+        if str(brief.get("quality","")).lower().lstrip("/") in ("high","studhigh"):
+            r["_graded"] = True
+            if r.get("finish") in ("cobble","stone","flagstone"):
+                r.setdefault("crown",.044)
+        if "drainStations" in r:
+            r.setdefault("drains",True)
         modern = r.get("type") in ("highway", "freeway", "motorway", "asphalt") or any(
             s in text for s in ("asphalt", "freeway", "highway", "motorway")
         )
@@ -37,32 +65,113 @@ def configure(roads, brief, art):
 
 def regions(land):
     land.runs = []
+    land.graded = any(r.get("_graded") for r in land.t_roads)
+    land.crossfalls, land.sections, land.inlets = [], [], []
+    cuts = []
     cover = sh.Polygon()
-    for r, path in zip(land.t_roads, land.lines):
-        if r.get("finish") != "asphalt":
-            continue
+    for index,(r,path) in enumerate(zip(land.t_roads, land.lines)):
+        if not path.length or r["width"] <= 0 or not 0 <= r.get("crown",0) <= .14:
+            raise ValueError("invalid road length, width or crown")
         region = path.buffer(r["width"] / 2, cap_style="flat").intersection(land.region)
-        land.runs.append((r, path, region, region.difference(cover)))
-        cover = cover.union(region)
-    land.standard = land.street.difference(cover)
+        if r.get("minTurnRadius"):
+            pts = list(path.coords)
+            for a,b,c in zip(pts,pts[1:],pts[2:]):
+                twice_area = abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))
+                if twice_area > 1e-7:
+                    radius = math.dist(a,b)*math.dist(b,c)*math.dist(c,a)/(2*twice_area)
+                    if radius < r["minTurnRadius"]:
+                        raise ValueError(f"road {index} turning radius {radius:.2f} below minimum")
+        if r.get("crown"):
+            land.sections.append((r,path,region))
+        if r.get("finish") == "asphalt":
+            land.runs.append((r, path, region, region.difference(cover)))
+            cover = cover.union(region)
+        for station in r.get("crossings",[]):
+            if not 0 <= station <= path.length:
+                raise ValueError("crossing outside road")
+            a,b,c = (path.interpolate(s) for s in (max(0,station-.1),station,min(path.length,station+.1)))
+            span = a.distance(c)
+            if span < .00001:
+                raise ValueError("crossing tangent is undefined")
+            # Use the local tangent at the crossing, not the nearest branch of a hairpin.
+            land.crossfalls.append((b.x,b.y,(c.x-a.x)/span,(c.y-a.y)/span,
+                                     r.get("crossingWidth",5.5)/2,
+                                     max(1.2,min(3,r.get("pavement",3))),r["width"]/2))
+        if not r.get("drains"):
+            continue
+        allowed = region
+        for i,(other,spec) in enumerate(zip(land.lines,land.t_roads)):
+            if i!=index:
+                allowed = allowed.difference(other.buffer(spec["width"]/2+.32,cap_style="flat"))
+        for s in r.get("drainStations", range(9,int(path.length)-2,26)):
+            if not 0 <= s <= path.length:
+                raise ValueError("drain station outside road")
+            if any(abs(s-u)<4 for u in r.get("crossings",[])):
+                continue
+            a,b,c = (path.interpolate(t) for t in (max(s-.3,0),s,min(s+.3,path.length)))
+            span = a.distance(c)
+            if span < 1e-6:
+                continue
+            tx,tz = (c.x-a.x)/span,(c.y-a.y)/span
+            for side in (-1,1):
+                offset = side*(r["width"]/2-.56)
+                x,z = b.x-tz*offset,b.y+tx*offset
+                rect = sh.Polygon([(x+tx*u-tz*v,z+tz*u+tx*v) for u,v in
+                                   [(-.9,-.423),(.9,-.423),(.9,.423),(-.9,.423)]])
+                if not allowed.covers(rect) or any(rect.intersects(other) for other in cuts):
+                    continue
+                cuts.append(rect)
+                land.inlets.append((x,z,tx,tz,side,index,s))
+    land.drain_mask = sh.union_all(cuts) if cuts else sh.Polygon()
+    land.standard = land.street.difference(cover).difference(land.drain_mask)
+    land.runs = [(r,p,a,lane.difference(land.drain_mask)) for r,p,a,lane in land.runs]
 
 
 def level(land, x, z):
     y = land.height(x, z) + 0.095
-    if not land.runs:
+    if not land.sections:
         return y
     p = sh.Point(x, z)
     return y + max(
         [0]
         + [
             r["crown"] * max(0, 1 - 2 * line.distance(p) / r["width"])
-            for r, line, area, _ in land.runs
+            for r, line, area in land.sections
             if area.distance(p) < 0.0001
         ]
     )
 
 
+def grate(k,x,z,tx,tz,side,grade,index=None,station=None):
+    """Seat crossbars on two iron ledges above a real void and an open side culvert."""
+    def point(u,v,h):
+        a,b = x+tx*u-tz*v,z+tz*u+tx*v
+        return a,grade(a,b)+h,b
+    def part(u,v,U,V,y,h,role="IronDrain",color=(95,90,85)):
+        prism(k,role,color,sh.box(u,v,U,V),point,y,h)
+    for s in (-1,1):
+        part(.805*s,-.437,.916*s,.437,-.16,.023)
+        part(-.805,.341*s,.805,.437*s,-.071,.023)
+        part(-.805,.283*s,.805,.415*s,-.126,-.071)
+        part(.805*s,-.418,.894*s,.418,-.495,-.16,"MortarBed",(66,60,51))
+    for j in range(-5,6):
+        part(j*.143-.036,-.337,j*.143+.036,.337,-.071,.021,"CastIron",(100,102,94))
+    part(-.805,-.418,.805,.418,-.544,-.495,"MortarBed",(34,33,29))
+    part(-.805,-.418*side,.805,-.341*side,-.495,-.126,"MortarBed",(57,49,46))
+    for s in (-1,1):
+        part(.18*s,.341*side,.805*s,.418*side,-.495,-.126,"MortarBed",(61,52,47))
+    part(-.18,.341*side,.18,.418*side,-.23,-.126,"MortarBed",(59,54,51))
+    for s in (-1,1):
+        part(.18*s,.42*side,.237*s,1.36*side,-.565,-.202,"CastIron",(44,42,39))
+    part(-.18,.341*side,.18,1.36*side,-.565,-.495,"CastIron",(40,38,35))
+    part(-.18,.415*side,.18,1.36*side,-.23,-.176,"CastIron",(57,50,46))
+    report(k).setdefault("drains",[]).append(dict(road=index,station=station,side=side,
+        center=list(point(0,0,0)),bars=11,depth=.495,outlet=list(point(0,1.36*side,-.495))))
+
+
 def detail(land, k, surface):
+    for x,z,tx,tz,side,index,s in land.inlets:
+        grate(k,x,z,tx,tz,side,lambda a,b:level(land,a,b),index,s)
     for r, line, region, lane in land.runs:
         width = r["width"]
         n = r["lanes"]
@@ -168,45 +277,3 @@ def detail(land, k, surface):
                     (153, 148, 137),
                     0.012,
                 )
-        if r["drains"]:
-            for side in (-1, 1):
-                for s in range(9, int(line.length) - 2, 26):
-                    p, q = line.interpolate(s), line.interpolate(s + 0.1)
-                    dx, dz = q.x - p.x, q.y - p.y
-                    l = math.hypot(dx, dz)
-                    if l < 1e-6:
-                        continue
-                    dx /= l
-                    dz /= l
-
-                    def at(u, v):
-                        d = side * (width / 2 - 0.52 + v)
-                        return p.x - d * dz + dx * u, p.y + d * dx + dz * u
-
-                    grate = sh.Polygon(
-                        [
-                            at(u, v)
-                            for u, v in [(-0.88, -0.42), (0.88, -0.42), (0.88, 0.42), (-0.88, 0.42)]
-                        ]
-                    )
-                    if not allowed.covers(grate):
-                        continue
-                    stripe(grate, "IronDrain", (61, 53, 45), 0.039)
-                    for j in range(-5, 6):
-                        a = j * 0.14
-                        stripe(
-                            sh.Polygon(
-                                [
-                                    at(u, v)
-                                    for u, v in [
-                                        (a, -0.33),
-                                        (a + 0.064, -0.33),
-                                        (a + 0.064, 0.33),
-                                        (a, 0.33),
-                                    ]
-                                ]
-                            ),
-                            "Slots",
-                            (20, 18, 14),
-                            0.049,
-                        )

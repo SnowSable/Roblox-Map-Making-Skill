@@ -178,6 +178,9 @@ def streets(k, spec, w, h, end, sx, sy, wall, roof):
         for dy, d, t in [(0, 0.97, 0.23), (-0.22, 0.66, 0.14), (-0.79, 0.48, 0.11)]:
             box("Coping", wood if east else stone, 0, y + 11 * sy + dy, -d * 0.45, w + 0.65, t, d)
     # Give the flanks and rear their own bay rhythm. These are solid inset panels, not openings.
+    if getattr(k,"construction",{}).get("elevations"):
+        # True side/rear openings now own all of the reveals and their bearing members.
+        return
     for side in (-1, 1):
         count = max(1, int(end / 6))
         for j in range(count + 1):

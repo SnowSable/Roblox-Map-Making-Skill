@@ -104,11 +104,18 @@ def generate(kind, encode, size):
         strata = noise(8, 88) * 0.55 + noise(20, 156) * 0.45
         value += strata * 10 - 11 * dirt
         height += strata * 0.051
+        rough += .045*strata-.05*dirt
     elif kind in ("clay", "farbrick"):
         scale = noise(35, 109)
         value += scale * 10 - 27 * dirt
         height += 0.047 * scale
         warmth += 0.082 * long
+        rough += .05*scale-.095*dirt
+    elif kind=="mortar":
+        sand=noise(165)
+        height=.028*sand+.039*grain-.063*pores
+        value=215+7*long+8*sand+13*grain-18*pores
+        rough=.884+.035*sand+.034*grain
     if kind.startswith("far"):
         cols, rows = {"farbrick": (5, 12), "farblock": (4, 8), "fartile": (5, 5), "farlimestone": (4, 8)}[
             kind

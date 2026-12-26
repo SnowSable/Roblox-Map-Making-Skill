@@ -1,0 +1,562 @@
+[
+ {
+  "group": "probe",
+  "q": "highland monastery",
+  "direct": "highland monastery",
+  "component": "monastery",
+  "reserved": false
+ },
+ {
+  "group": "probe",
+  "q": "underground aqueduct",
+  "direct": "underground aqueduct",
+  "component": "aqueduct",
+  "reserved": false
+ },
+ {
+  "group": "probe",
+  "q": "railway viaduct",
+  "direct": "railway viaduct",
+  "component": "viaduct",
+  "reserved": false
+ },
+ {
+  "group": "probe",
+  "q": "switchback trail",
+  "direct": "switchback trail",
+  "component": "trail",
+  "reserved": true
+ },
+ {
+  "group": "probe",
+  "q": "covered bazaar",
+  "direct": "covered bazaar",
+  "component": "bazaar",
+  "reserved": false
+ },
+ {
+  "group": "probe",
+  "q": "suspension bridge",
+  "direct": "suspension bridge",
+  "component": "bridge",
+  "reserved": false
+ },
+ {
+  "group": "probe",
+  "q": "stained glass rose window",
+  "direct": "stained glass rose window",
+  "component": "window",
+  "reserved": false
+ },
+ {
+  "group": "probe",
+  "q": "cliffside monastery",
+  "direct": "cliffside monastery",
+  "component": "monastery",
+  "reserved": true
+ },
+ {
+  "group": "single",
+  "q": "river bank",
+  "direct": "river bank",
+  "component": "bank",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "canal wall",
+  "direct": "canal wall",
+  "component": "wall",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "cave entrance",
+  "direct": "cave entrance",
+  "component": "entrance",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "rocky shoreline",
+  "direct": "rocky shoreline",
+  "component": "shoreline",
+  "reserved": true
+ },
+ {
+  "group": "single",
+  "q": "cloister arcade",
+  "direct": "cloister arcade",
+  "component": "arcade",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "retaining wall",
+  "direct": "retaining wall",
+  "component": "wall",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "forest edge",
+  "direct": "forest edge",
+  "component": "edge",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "exposed roots",
+  "direct": "exposed roots",
+  "component": "roots",
+  "reserved": true
+ },
+ {
+  "group": "single",
+  "q": "hairpin road",
+  "direct": "hairpin road",
+  "component": "road",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "drainage ditch",
+  "direct": "drainage ditch",
+  "component": "ditch",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "clock tower",
+  "direct": "clock tower",
+  "component": "tower",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "stained glass",
+  "direct": "stained glass",
+  "component": "glass",
+  "reserved": true
+ },
+ {
+  "group": "single",
+  "q": "clock street",
+  "direct": "clock street",
+  "component": "street",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "railway embankment",
+  "direct": "railway embankment",
+  "component": "embankment",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "cave lining",
+  "direct": "cave lining",
+  "component": "lining",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "forest path",
+  "direct": "forest path",
+  "component": "path",
+  "reserved": true
+ },
+ {
+  "group": "single",
+  "q": "lamp",
+  "direct": "lamp",
+  "component": "lamp",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "service corridor",
+  "direct": "service corridor",
+  "component": "corridor",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "mill wheel",
+  "direct": "mill wheel",
+  "component": "wheel",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "coastal road",
+  "direct": "coastal road",
+  "component": "road",
+  "reserved": true
+ },
+ {
+  "group": "single",
+  "q": "forest floor",
+  "direct": "forest floor",
+  "component": "floor",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "tunnel chamber",
+  "direct": "tunnel chamber",
+  "component": "chamber",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "snow peak",
+  "direct": "snow peak",
+  "component": "peak",
+  "reserved": false
+ },
+ {
+  "group": "single",
+  "q": "arch bridge",
+  "direct": "arch bridge",
+  "component": "bridge",
+  "reserved": true
+ },
+ {
+  "group": "combination",
+  "q": "river bank near the steps",
+  "direct": "river bank",
+  "component": "bank",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "canal wall below a warehouse",
+  "direct": "canal wall",
+  "component": "wall",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "cave entrance in the karst",
+  "direct": "cave entrance",
+  "component": "entrance",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "rocky shoreline under a lighthouse",
+  "direct": "rocky shoreline",
+  "component": "shoreline",
+  "reserved": true
+ },
+ {
+  "group": "combination",
+  "q": "cloister arcade facing a garden",
+  "direct": "cloister arcade",
+  "component": "arcade",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "retaining wall with a stair",
+  "direct": "retaining wall",
+  "component": "wall",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "forest edge beside a sawmill",
+  "direct": "forest edge",
+  "component": "edge",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "exposed roots near the stream",
+  "direct": "exposed roots",
+  "component": "roots",
+  "reserved": true
+ },
+ {
+  "group": "combination",
+  "q": "hairpin road through a pass",
+  "direct": "hairpin road",
+  "component": "road",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "drainage ditch with a gravel bank",
+  "direct": "drainage ditch",
+  "component": "ditch",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "clock tower over a bookshop",
+  "direct": "clock tower",
+  "component": "tower",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "stained glass in a chapel",
+  "direct": "stained glass",
+  "component": "glass",
+  "reserved": true
+ },
+ {
+  "group": "combination",
+  "q": "clock street under rain",
+  "direct": "clock street",
+  "component": "street",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "railway embankment near an arcade",
+  "direct": "railway embankment",
+  "component": "embankment",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "cave lining behind a mill",
+  "direct": "cave lining",
+  "component": "lining",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "forest path on a ridge",
+  "direct": "forest path",
+  "component": "path",
+  "reserved": true
+ },
+ {
+  "group": "combination",
+  "q": "lamp above a door",
+  "direct": "lamp",
+  "component": "lamp",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "service corridor below an observatory",
+  "direct": "service corridor",
+  "component": "corridor",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "mill wheel in shadow",
+  "direct": "mill wheel",
+  "component": "wheel",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "coastal road to the village",
+  "direct": "coastal road",
+  "component": "road",
+  "reserved": true
+ },
+ {
+  "group": "combination",
+  "q": "forest floor after a storm",
+  "direct": "forest floor",
+  "component": "floor",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "tunnel chamber under the old town",
+  "direct": "tunnel chamber",
+  "component": "chamber",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "snow peak above a lake",
+  "direct": "snow peak",
+  "component": "peak",
+  "reserved": false
+ },
+ {
+  "group": "combination",
+  "q": "arch bridge at a river bend",
+  "direct": "arch bridge",
+  "component": "bridge",
+  "reserved": true
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the river bank, no animals",
+  "direct": "river bank",
+  "component": "bank",
+  "reserved": false
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the canal wall, no animals",
+  "direct": "canal wall",
+  "component": "wall",
+  "reserved": false
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the cave entrance, no animals",
+  "direct": "cave entrance",
+  "component": "entrance",
+  "reserved": false
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the rocky shoreline, no animals",
+  "direct": "rocky shoreline",
+  "component": "shoreline",
+  "reserved": true
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the cloister arcade, no animals",
+  "direct": "cloister arcade",
+  "component": "arcade",
+  "reserved": false
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the retaining wall, no animals",
+  "direct": "retaining wall",
+  "component": "wall",
+  "reserved": false
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the forest edge, no animals",
+  "direct": "forest edge",
+  "component": "edge",
+  "reserved": false
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the exposed roots, no animals",
+  "direct": "exposed roots",
+  "component": "roots",
+  "reserved": true
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the hairpin road, no animals",
+  "direct": "hairpin road",
+  "component": "road",
+  "reserved": false
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the drainage ditch, no animals",
+  "direct": "drainage ditch",
+  "component": "ditch",
+  "reserved": false
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the clock tower, no animals",
+  "direct": "clock tower",
+  "component": "tower",
+  "reserved": false
+ },
+ {
+  "group": "long",
+  "q": "Build a scene that leads me slowly past the main entrance and turns towards the stained glass, no animals",
+  "direct": "stained glass",
+  "component": "glass",
+  "reserved": true
+ },
+ {
+  "group": "absent",
+  "q": "time engine",
+  "direct": "",
+  "component": "",
+  "reserved": false
+ },
+ {
+  "group": "absent",
+  "q": "glasswing foundry",
+  "direct": "",
+  "component": "",
+  "reserved": false
+ },
+ {
+  "group": "absent",
+  "q": "gravity exchange",
+  "direct": "",
+  "component": "",
+  "reserved": false
+ },
+ {
+  "group": "absent",
+  "q": "nacre cathedral engine",
+  "direct": "",
+  "component": "",
+  "reserved": true
+ },
+ {
+  "group": "absent",
+  "q": "tide memory",
+  "direct": "",
+  "component": "",
+  "reserved": false
+ },
+ {
+  "group": "absent",
+  "q": "fold",
+  "direct": "",
+  "component": "",
+  "reserved": false
+ },
+ {
+  "group": "absent",
+  "q": "crown",
+  "direct": "",
+  "component": "",
+  "reserved": false
+ },
+ {
+  "group": "absent",
+  "q": "open",
+  "direct": "",
+  "component": "",
+  "reserved": true
+ },
+ {
+  "group": "absent",
+  "q": "bank",
+  "direct": "",
+  "component": "",
+  "reserved": false
+ },
+ {
+  "group": "absent",
+  "q": "spring",
+  "direct": "",
+  "component": "",
+  "reserved": false
+ },
+ {
+  "group": "absent",
+  "q": "fan",
+  "direct": "",
+  "component": "",
+  "reserved": false
+ },
+ {
+  "group": "absent",
+  "q": "pass",
+  "direct": "",
+  "component": "",
+  "reserved": true
+ }
+]

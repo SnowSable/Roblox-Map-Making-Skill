@@ -8,7 +8,7 @@ from pathlib import Path
 
 import assemble
 import direction
-import world_review, living
+import world_review, living, environment_review, surface_registry, field_materials
 import visual_quality
 import escort
 import performance
@@ -41,6 +41,10 @@ def quality(report, diag, loss, review):
     if report.get("indoorOnly"):
         weights["layout"] = weights.pop("terrain")
         weights["furnishing"] = weights.pop("vegetation")
+    if report.get("reviewWeights") is not None:
+        weights=report["reviewWeights"]
+        if not isinstance(weights,dict) or not all(isinstance(x,(float,int)) and 0<x<=100 for x in weights.values()) or abs(sum(weights.values())-100)>1e-6:
+            raise ValueError("Review weights must be positive and total 100")
     scores = {}
     for key in weights:
         row = review.get(key, {})
@@ -67,12 +71,28 @@ def candidate(best, step, measure):
     options = best.get("refinements", [])
     if step <= len(options):
         patch = options[step - 1]
+        if "design" in trial:
+            from design import check_design
+            for field in ("terrain","artDirection","navigation"):
+                if field in patch:trial.setdefault(field,{}).update(patch[field])
+            for field in ("routes","stories"):
+                if field in patch:trial[field]=copy.deepcopy(patch[field])
+            removed=set(patch.get("remove",[]))
+            for item in trial["instances"]:
+                if item["id"] in removed and item.get("protected"):
+                    raise ValueError("Cannot remove protected "+item["id"])
+            trial["instances"]=[o for o in trial["instances"] if o["id"] not in removed]
+            for obj in copy.deepcopy(patch.get("add",[])):
+                if "model" in obj or "vaultRecipe" in obj:
+                    raise ValueError("Resolve new external assets in a fresh source revision")
+                trial["instances"].append(obj)
+            check_design(trial)
         for field in ("palette", "lighting"):
             if field in patch:
                 trial.setdefault(field, {}).update(patch[field])
         for ident, delta in patch.get("objects", {}).items():
             obj = next(o for o in trial["instances"] if o["id"] == ident)
-            if obj.get("protected") or {"id", "kind", "protected"} & delta.keys():
+            if obj.get("protected") or {"id", "kind", "protected", "model", "vaultRecipe"} & delta.keys():
                 raise ValueError("protected identity or object " + ident)
             obj.update(delta)
     else:
@@ -136,6 +156,8 @@ def _build(args, usage):
     if getattr(args,"profile",None):src["profile"]=args.profile
     src=galaxy.inputs(src,args.brief)
     src=zone_course.prepare(galaxy.prepare(src))
+    import tower
+    tower.expand(src)
     if "quality" in src:
         if visual_quality.base(src["quality"]) == "high":
             src.setdefault("textureSize", 1024)
@@ -165,11 +187,18 @@ def _build(args, usage):
         src.setdefault("escort", dict(route="road0"))["metadata"] = str(args.payload.resolve())
     if args.roster:
         src["roster"] = load(args.roster)
+    import design
+    if "design" in src:
+        design.check_design(src)
+        refs=design.proof(src,args.brief.parent)
+        if not refs and not src["design"].get("referenceException"):
+            raise ValueError("Review the concept sheets or document the text-only design decision")
     brief, diagnostics = reference_fit.fit(src, args.brief.parent)
     direction.measured(brief, diagnostics)
     check_views(brief["views"])
-    if args.rounds and (not args.render or not any(v.get("image") for v in brief["views"])):
-        raise ValueError("refinement needs --render and matched images")
+    numeric_fit=args.render and any(v.get("image") for v in brief["views"])
+    if args.rounds and not numeric_fit and ("design" not in brief or not brief.get("refinements")):
+        raise ValueError("refinement needs --render and matched images or design refinements")
     root = args.out.resolve()
     root.mkdir(parents=True, exist_ok=False)
     write(root / "fit.json", diagnostics)
@@ -198,15 +227,25 @@ def _build(args, usage):
     history = []
     for i in range(args.rounds + 1):
         if i:
+            if not numeric_fit and i>len(brief.get("refinements",[])):break
             trial = candidate(brief, i, delta)
             if trial is None:
                 break
         else:
             trial = brief
         folder = root / f"pass_{i:02d}"
+        production=trial.get("production",False)
+        intent_cards=surface_registry.prepare(trial) if production else None
         scene, report, land = assemble.build(trial, folder)
+        if production:write(folder/"evidence.json",intent_cards)
         plan = load(folder / "plan.json")
         playtest.navigation(report, plan, land, trial)
+        if "design" in trial:
+            scene["views"]=copy.deepcopy(scene["views"])
+            intent=design.audit(trial,scene,plan)
+            intent.update(inputSha256=design.digest(args.brief),sectionStamp=trial["design"].get("sectionStamp"),references=refs)
+            report["issues"].extend([["intent",*x] for x in intent["problems"]])
+            write(folder/"intent.json",intent)
         if scene.get("interiors"):
             playtest.indoor(report, scene, plan)
         if payload:
@@ -255,9 +294,24 @@ def _build(args, usage):
         scene["life"]=living.runtime(trial,scene,land,folder)
         measurements=world_review.audit(folder,trial,scene,plan)
         scene["buildId"]=measurements["buildId"]
+        surfaces=environment_review.audit(folder,trial,scene,plan)
+        write(folder/"surface-review.json",surfaces)
+        if surfaces["errors"]:report["issues"].append(["materials",surfaces["errors"]])
+        report["reviewWeights"]=trial.get("design",{}).get("reviewWeights")
+        if production:
+            reg=surface_registry.audit(folder,trial,scene,plan,surfaces,report.get("grass",{}),intent_cards)
+            for issue in reg["errors"]:report["issues"].append(["construction",issue])
+            report["registry"]=dict(file="surface-registry.json",surfaces=len(reg["bindings"]),errors=len(reg["errors"]))
+        if trial.get("studioExport"):
+            import studio_mesh
+            proof=studio_mesh.convert(folder/"World.glb",folder/"Studio.glb")
+            report["studioExport"]={k:v for k,v in proof.items() if k not in ("topology","nodes")}
+            if proof["issues"]:report["issues"].append(["studio_mesh",proof["issues"]])
         capture=world_review.evidence(folder,trial,scene,scene["buildId"])
         if trial.get("requireCapture") and not capture["measured"]:
             report["issues"].append(["capture",capture["issues"] or ["Studio measurements missing"]])
+        report["evidence"]=dict(buildId=scene["buildId"],deviceMeasured=capture["measured"],
+            geometryClear=not report["issues"] and not report["supportWarnings"],visualReviewRequired=True)
         write(folder/"inspection.json",measurements)
         write(folder/"device.json",capture)
         write(folder / "performance.json", perf)
@@ -273,7 +327,8 @@ def _build(args, usage):
                 profiles=scene["profiles"],
                 limits=scene["limits"],
                 lighting=scene["lighting"],
-                surfaces=scene["surfaces"],
+                surfaces=scene["surfaces"],materialIds=trial.get("materialIds",{}),
+                metalFinishes=sorted(field_materials.METALLIC),
                 water=scene["water"],
                 zones=trial.get("lightZones", []),
                 doors=scene.get("doors",[]), fixtures=scene.get("fixtures",[]),
@@ -332,11 +387,22 @@ def _build(args, usage):
                     comparisons.setdefault(view["id"],{})["studio"]=dict(
                         metrics=reference_fit.compare(rendered,path,view.get("regions")),
                         diagnosis=world_review.comparison(folder,view,path,reference=rendered,prefix="Studio"))
+        if args.render and "design" in trial:
+            intent["renderChecks"]={}
+            for v in scene["views"]:
+                shot=folder/"renders"/(v["id"]+".png")
+                probe=world_review.light_probe(shot)
+                intent["renderChecks"][v["id"]]=probe
+                if probe["contrast"]<.08:
+                    intent["review"].append("Check flat or obscured view "+v["id"])
+            write(folder/"intent.json",intent)
         loss = loss / weight if weight else None
         write(folder / "comparison.json", comparisons)
         qualityReport = quality(report, diagnostics, loss, {})
         write(folder / "quality.json", qualityReport)
         rank = (len(report["issues"]), len(report["supportWarnings"]), loss or 0)
+        if "design" in trial:
+            rank+= (len(intent["review"]),len(perf["warnings"]),perf["placedTriangles"])
         improved = best is None or rank < best
         if improved:
             best = rank
@@ -354,6 +420,30 @@ def _build(args, usage):
     qualityReport = quality(
         load(chosen / "report.json"), diagnostics, load(chosen / "quality.json")["imageLoss"], reviewed
     )
+    if "design" in brief:
+        if args.strict or brief["design"].get("requireProof"):
+            proof=load(chosen/"report.json")["evidence"]
+            if reviewed.get("buildId")!=proof["buildId"]:
+                qualityReport["blockers"].append("Review must identify the selected build")
+            if not proof["deviceMeasured"]:
+                qualityReport["blockers"].append("Measure traversal and performance on the selected device")
+            if qualityReport["blockers"]:qualityReport["passed"]=False
+        needs=[r["name"] for r in brief["design"]["requirements"]]
+        needs+=brief["design"].get("reviewViews") or [view["id"] for view in brief["views"]]
+        for key in needs:
+            observation=reviewed.get("intent",{}).get(key)
+            if not isinstance(observation,str) or not observation.strip():
+                qualityReport["blockers"].append("Inspect design evidence for "+key)
+                qualityReport["passed"]=False
+    if production:
+        shipping=load(chosen/"report.json")
+        for flag,message in [(not shipping.get("studioExport",{}).get("geometryReady"),"Verify closed Studio meshes and tile conversion"),
+            (not shipping.get("evidence",{}).get("deviceMeasured"),"Capture a real traversal on the intended device"),
+            (reviewed.get("studioBuildId")!=shipping["evidence"]["buildId"] or not reviewed.get("bindingsVerified"),"Verify imported texture identities and orientation against this build"),
+            (bool(shipping.get("performance",{}).get("warnings")),"Resolve profile warnings")]:
+            if flag:
+                qualityReport["passed"]=False
+                qualityReport["blockers"].append(message)
     write(chosen / "quality.json", qualityReport)
     db = usage["root"] / "Index.json"
     paired = not usage["offline"] and db.is_file()

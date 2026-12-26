@@ -45,7 +45,31 @@ return function(world, data, opts)
 		table.insert(emitters, e)
 		return e
 	end
-	-- Local rolling clouds are separate from the scene-wide Terrain.Clouds layer.
+    if not low and data.pockets then
+        local plan=data.pockets
+        for i,item in ipairs(plan.effects) do
+            if i>math.min(plan.limit,if opts.mobile then 2 else 8) then break end
+            local a=Vector3.new(table.unpack(item.at))
+            if item.kind=="mist" then
+                local e=plume(a,opts.mist,5,0,Color3.fromRGB(192,206,217))
+                if e then e.Size=NumberSequence.new(item.radius*2) end
+            elseif item.kind=="shaft" then
+                local b=Vector3.new(table.unpack(item["end"]))
+                local part=point((a+b)/2)
+                local beam=Instance.new("Beam")
+                local one=Instance.new("Attachment")
+                local two=Instance.new("Attachment")
+                one.Parent,two.Parent=part,part
+                one.Position,two.Position=a-part.Position,b-part.Position
+                beam.Attachment0,beam.Attachment1=one,two
+                beam.Width0,beam.Width1=item.radius*2,item.radius
+                beam.Transparency=NumberSequence.new(.93,.99)
+                beam.FaceCamera=true
+                beam.Parent=part
+            end
+        end
+    end
+    -- Local rolling clouds are separate from the scene-wide Terrain.Clouds layer.
 	local cfg = data.lighting and data.lighting.clouds
 	if cfg and cfg.banks and #cfg.banks > 0 and not low then
 		if not opts.cloudTexture then
@@ -123,6 +147,7 @@ return function(world, data, opts)
 		local ring = rings[index]
 		ring.birth = time()
 		ring.part.Position = position + Vector3.yAxis * 0.035
+        ring.origin=ring.part.Position
 	end
 	local dtSum = 0
 	local connection = RunService.Heartbeat:Connect(function(dt)
@@ -161,7 +186,13 @@ return function(world, data, opts)
 		end
 		for _, ring in ipairs(rings) do
 			local age = math.clamp((time() - ring.birth) / 1.4, 0, 1)
-			if age < 1 then
+            if age < 1 and data.life and ring.origin then
+                local wind=Vector3.new(table.unpack(data.life.wind))
+                local phase=workspace:GetServerTimeNow()*1.48+(data.life.gustPhase or 0)
+                local drift=Vector3.new(wind.X,0,wind.Z)
+                ring.part.Position=ring.origin+drift*math.min(1,1/math.max(.001,drift.Magnitude))*age*.18*(.56+.44*math.sin(phase))
+            end
+            if age < 1 then
 				ring.part.Size = Vector3.new(0.2 + age * 4, 0.02, 0.2 + age * 4)
 			end
 			ring.decal.Transparency = 0.33 + 0.67 * age

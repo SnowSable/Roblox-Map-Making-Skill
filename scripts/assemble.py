@@ -16,8 +16,8 @@ import botanical, shrubs
 import clearance
 import direction
 import layout_check
-import materials, masonry, pavement, sky
-import performance
+import materials, masonry, pavement, sky, surface_depth
+import performance, grass, field_materials
 import pieces
 import galaxy, galaxy_geo
 import shapely as sh
@@ -75,6 +75,14 @@ def make_piece(o, features, need, land, far):
     is_stud = quality in visual_quality.STUD_MODES
     quality = visual_quality.base(quality)
     flat = quality in visual_quality.FLAT
+    if kind=="section":
+        from sections import Section
+        unit=Section(features.get('quality','auto'),seed,o.get('surfaces',features.get('surfaces'))).build(o['operations'])
+        unit.k.sections=unit
+        return unit.k
+    if kind=="form":
+        import fabricate
+        return fabricate.mesh(o,features,far)
     if kind=="cosmic":
         level=min(o.get("_cosmicLevel",3),{"high":3,"medium":2,"low":1,"auto":2,"slop":1}[quality])
         return galaxy_geo.mesh(o, min(level,2) if far else level, is_stud)
@@ -91,6 +99,8 @@ def make_piece(o, features, need, land, far):
             o = dict(o, _studTier=quality)
     elif kind in ("studDock","studBlocks","studLamp","studIsland","studSign","fence"):
         return stud_world.prop(o,quality)
+    if kind=="backdrop" and o.get("scene","mountain")=="mountain" and not o.get("legacyPeaks"):
+        return environment.mesh(dict(o,stepped=is_stud),quality if quality!='auto' else o['_tier'])
     if kind in environment.KINDS:return environment.mesh(o,o["_tier"])
     if kind in doors.KINDS:return doors.make(o,o.get("_tier","high"))
     if kind in lamps.KINDS:return lamps.make(o,o.get("_tier","high"))
@@ -150,9 +160,10 @@ def make_piece(o, features, need, land, far):
                 seed,
                 far,
             )
-        return botanical.natural(
-            kind, seed, size, o.get("density", 0.67 if form == "painted" else 1), far
-        )
+        tree=botanical.natural(kind,seed,size,o.get("density",.67 if form=="painted" else 1),far)
+        if "age" in o or "exposure" in o:
+            botanical.habit(tree,size,o.get("age","adult"),o.get("exposure",0))
+        return tree
     if kind == "flowers":
         return botanical.spray_detail(seed, o.get("height", 1))
     if kind in ("meadow", "tuft"):
@@ -177,7 +188,7 @@ def make_piece(o, features, need, land, far):
             (x, z),
             ground,
         )
-    return pieces.prop(kind, seed, far or features["props"] == "low")
+    return pieces.prop(kind, seed, far or features["props"] == "low",dict(o,_tier=quality))
 
 
 def proxy(o, k, cost, need):
@@ -193,7 +204,7 @@ def proxy(o, k, cost, need):
                 id=o["id"] + "_" + tag,
                 base=[u, o["y"] + y * s, v],
                 yaw=yaw,
-                group=o["id"],
+                group=o.get("structuralGroup",o["id"]),
                 size=[max(0.001, a * s) for a in (w, h, d)],
                 solid=solid,
                 visible=visible,
@@ -202,7 +213,29 @@ def proxy(o, k, cost, need):
         )
 
     lo, hi = bounds(k)
-    if kind=="cosmic":
+    if kind=="section":
+        for j,row in enumerate(k.sections.collision):
+            xx,yy,zz=row["center"]
+            w,h,d=row["size"]
+            u,v,n=row["axes"]
+            if row["role"] in ("Road","WetRoad"):
+                box(str(j),xx,yy-h*.5,zz,w,h,d,True,False)
+                items[-1].update(yaw=yaw+math.degrees(math.atan2(-u[2],u[0])),
+                                 slope=math.degrees(math.asin(u[1])),walkable=True)
+                continue
+            count=max(1,math.ceil(abs(u[1])*w/.28))
+            for i in range(count):
+                delta=((i+.5)/count-.5)*w
+                box(str(j)+"_"+str(i),xx+delta*u[0],yy+delta*u[1]-h*.5,zz+delta*u[2],w/count,h,d,True,False)
+                items[-1]["yaw"]+=math.degrees(math.atan2(-u[2],u[0]))
+    elif kind=="form" and "colliders" in o:
+        if not o["colliders"]:
+            raise ValueError("Declare form colliders, or explicitly mark a visual non-solid")
+        for j,shape in enumerate(o["colliders"]):
+            box(str(j),*shape["base"],*shape["size"],shape.get("solid",True),shape.get("visible",True))
+            items[-1]["yaw"]+=shape.get("yaw",0)
+            if shape.get("walkable"):items[-1]["walkable"]=True
+    elif kind=="cosmic":
         if o["design"]=="gateway":
             for side in (-1,1):
                 r=o.get("radius",4)
@@ -402,6 +435,8 @@ def proxy(o, k, cost, need):
 def build(brief, out):
     import zone_course
     brief = zone_course.prepare(galaxy.prepare(visual_quality.resolve_brief(brief)))
+    import tower
+    tower.expand(brief)
     out.mkdir(parents=True, exist_ok=False)
     assets = out / "library"
     assets.mkdir()
@@ -447,12 +482,15 @@ def build(brief, out):
                 raise ValueError("interior needs a building")
             interior_plan.prepare(obj, brief)
         if obj["kind"] in ("wall", "building") and obj.get("style") != "shoji":
+            surface_depth.resolve(obj,brief,mode)
             inferred = masonry.infer(brief, art)
             if inferred or "masonry" in brief or quality == "auto":
                 obj.setdefault("masonry", brief.get("masonry", inferred))
             if brief.get("profile") == "low_mobile":
                 obj.setdefault("relief", False)
         if obj["kind"] in ("wall", "building"):
+            if brief.get("design") or brief.get("artDirection"):
+                obj.setdefault("masonry",None)
             visual_quality.surface(obj, quality, brief.get("profile"))
     rng = random.Random(brief.get("seed", 7))
     roads = [spline(r["points"]) for r in brief.get("roads", [])]
@@ -503,7 +541,7 @@ def build(brief, out):
                     o.get("y", 0),
                 )
             )
-        if o["kind"] == "custom" and o.get("pad"):
+        if o["kind"] in ("custom","form") and o.get("pad"):
             w, d = o["pad"]
             pads.append(
                 (footprint(o["x"], o["z"], o["yaw"], w * o["scale"], d * o["scale"]), o.get("y", 0))
@@ -538,6 +576,7 @@ def build(brief, out):
     canyon_floor.configure(settings,specs,mode)
     land = Ground(settings, pads)
     land.t_roads = settings["roads"]
+    if quality=="high":grass.substrate(brief,land,specs)
     plan = {
         "objects": [],
         "routes": [],
@@ -557,6 +596,7 @@ def build(brief, out):
                     points=[[x, land.floor(x, z), z] for x, z in line.coords],
                 )
             )
+    observers=surface_depth.observers(brief,plan)
     door_data=[]; fixture_data=[]
     window_lights = []
     audit = []
@@ -575,8 +615,13 @@ def build(brief, out):
                 # Preserve each biome's floor hue, including plain Low.
                 if quality=="slop":visual_quality.palette(data,"studslop")
             else:
-                visual_quality.palette(data, mode)
+                terrain_colors = kind=="terrain" and (brief.get("design") or brief.get("artDirection"))
+                if not terrain_colors:
+                    visual_quality.palette(data, mode)
             styles = dict(brief.get("materials", {}))
+            if kind=="section" and quality in ("high","medium"):
+                from swept_route import finishes
+                for role,tile in finishes(data.groups).items():styles.setdefault(role,tile)
             if kind=="cosmic" or (kind=="terrain" and suspended):
                 styles={**galaxy_geo.ROLES,**styles}
                 if suspended and kind=="terrain":
@@ -599,6 +644,16 @@ def build(brief, out):
                     styles["Trim"] = "granite"
                 styles.update(brief.get("materials", {}))
                 styles.update(source.get("materials", {}))
+            if not stud and features["materials"]!="flat":
+                bindings=surface_depth.style_map(kind,source,brief)
+                if kind=="building" and source.get("covering") in ("metal","clay") and "Roof" not in brief.get("materials",{}):
+                    styles["Roof"]=source["covering"]
+                if kind in ("building","wall") and source.get("wallFinish") and "Wall" not in brief.get("materials",{}):
+                    styles["Wall"]=source["wallFinish"]
+                styles={**bindings,**styles}
+            if not stud and features["materials"]!="flat" and getattr(data,"range_normals",None):
+                styles.setdefault("Skyline","granite")
+            styles.update(source.get("materials",{}))
             if features["materials"] == "flat":
                 styles.update({name: None for name in data.groups})
             if features["materials"] == "paint" and kind not in shrine.KINDS | WINDOWS | {
@@ -608,12 +663,26 @@ def build(brief, out):
             }:
                 styles.update({name: None for name in ("Trim", "Metal", "Wall", "Frame", "Roof")})
 
+            rules={}
+            if quality=="high" and not stud:
+                rules=field_materials.assign(data,styles,kind,source,brief)
+            source_costs={role:len(tris) for role,tris in data.groups.items() if tris}
+            expected={r:styles.get(r,materials.ROLES.get(r)) for r in source_costs if r not in data.textures and not stud}
+            if "Plank" in source_costs and styles.get("Floor","boards")=="boards" and not any("Floor" in cfg.get(k,{}) for cfg in (brief,source) for k in ("materials","finishLocks")):
+                styles["Floor"]=expected["Floor"]="cedar"
+            import binding_proof as registry
+            decisions=registry.plan(data,styles,rules,brief,source,mode,key,getattr(data,'sections',None))
             merged = {}
-            if kind != "terrain" and brief.get("mergeStatic", True) and not source.get("independent"):
+            if kind not in ("terrain","section") and brief.get("mergeStatic", True) and not source.get("independent"):
                 merged = performance.batch(data, styles, materials.ROLES)
-            if stud:
+            if stud and kind!="grass":
                 stud_world.attach(data,maps,bank,f["studSpacing"])
-            blob = materials.export(data, maps, bank, styles, resolution=brief.get("textureSize", 512))
+            import exposure
+            args=exposure.budget(brief,data.sections) if kind=="section" and quality=="high" else dict(resolution=brief.get("textureSize",512),density=brief.get("texturePlan"))
+            if kind in rock_forms.KINDS and quality=='high' and not stud and 'textureSize' not in brief:
+                args['resolution']=min(1024,performance.profile(brief.get('profile','desktop'))['texture'])
+            blob = materials.export(data, maps, bank, styles, **args)
+            resolved=registry.verify(data,decisions,blob,merged,mode,bank)
             (assets / (key + ".glb")).write_bytes(blob)
             catalog[key] = dict(
                 kind=kind,
@@ -621,8 +690,8 @@ def build(brief, out):
                 triangles=sum(map(len, data.groups.values())),
                 parts={g: len(t) for g, t in data.groups.items()},
                 sha256=hashlib.sha256(blob).hexdigest(),
-                finishes=data.finish_keys,
-                recipe=source,
+                surfaceBindings=resolved,finishes=data.finish_keys, expected=expected, sourceTriangles=source_costs, chunks=getattr(data,"source_roles",{}),
+                recipe=source, materialRules=rules, construction=getattr(data,"construction",{}),
                 merged=merged,
                 windows=getattr(data, "dressings", []),
             )
@@ -638,6 +707,9 @@ def build(brief, out):
             count+=landscapeCost
     else:
         landscape = suspended or land.generate()
+        if not suspended:
+            surface_depth.streets(landscape,land,brief,mode)
+            surface_depth.habitat(landscape,land,brief,plan,mode)
         environment.age(landscape,brief.get("patina",0),quality,brief.get("seed",7))
         landscapeCost = register("Landscape", landscape, "terrain", f, settings["terrain"])
         records.append(dict(id="Landscape", asset="Landscape", base=[0, 0, 0], yaw=0, scale=1))
@@ -672,6 +744,8 @@ def build(brief, out):
         kind = o["kind"]
         if quality != "auto" and "scatter" in o and kind in ("tuft", "meadow"):
             o.update(scale=1, yaw=0)
+        if quality=="high" and kind in ("tuft","meadow"):
+            continue
         if (stud or quality in visual_quality.FLAT) and kind in ("tuft", "meadow"):
             log.append([objid, "grass replaced by green ground"])
             continue
@@ -700,6 +774,9 @@ def build(brief, out):
                     parts=meta["batches"],
                     sha256=digest,
                     recipe=dict(model=path.name),
+                    surfaceBindings=[dict(role=tag,owners=[objid],id=key+'/'+tag,requested=None,resolved='authored',
+                        exported='authored',reason='locked model',locked=True,hero=False,sourceSHA256=digest)
+                        for tag in (meta['batches'] if isinstance(meta['batches'],dict) else ['model'])],
                     motions=meta.get("motions", {}),
                 )
             size = clearance.positive(o["scale"])
@@ -731,6 +808,7 @@ def build(brief, out):
                     solid=box.get("solid", True),
                     triangles=meta["triangles"] if idx == 0 else 0,
                 )
+                if box.get("walkable"):proxy_box["walkable"]=True
                 plan["objects"].append(proxy_box)
                 prior.append(layout_check.Box.read(proxy_box))
             if meta.get("issues"):
@@ -739,6 +817,7 @@ def build(brief, out):
         if kind == "tree":
             kind = o["kind"] = "garden"
         features = art_direction.directions(art, o, brief)
+        if kind=="section" and "surfaces" in brief:features["surfaces"]=brief["surfaces"]
         scale = clearance.positive(o["scale"])
         auto = "scatter" in o
         limits = brief["scatter"][o["scatter"]] if auto else {}
@@ -764,6 +843,7 @@ def build(brief, out):
             and kind not in shrubs.KINDS | WINDOWS | {"window", "building"}
         ):
             far = False
+        far=surface_depth.select(o,brief,observers,mode,far)
         if kind in doors.KINDS | lamps.KINDS | shrine.KINDS | environment.KINDS or kind == "wall":
             tier=quality if quality!="auto" else features.get("props","high")
             if tier not in visual_quality.FLAT and (far or brief.get("profile")=="low_mobile"):tier="far" if far else "medium"
@@ -896,12 +976,23 @@ def build(brief, out):
                 recipe.update(x=x, z=z)
             if kind not in ("hedge", "arch", "building", "wall", "meadow", "tuft", *shrine.KINDS):
                 recipe.pop("scale", None)
+            if kind=="form":
+                import fabricate
+                level=fabricate.LEVEL.get(features.get("props"),2)
+                recipe["builtLevel"]=max(1,level-int(far))
+            if quality=="high" and not stud and (kind in TREES or kind in rock_forms.KINDS or rock_forms.is_stack(o)):
+                recipe.update(x=x,z=z,y=o["y"],yaw=o["yaw"],scale=scale)
             recipe.update(far=far, features=features)
             key = (
                 kind + "_" + hashlib.sha256(json.dumps(recipe, sort_keys=True).encode()).hexdigest()[:10]
             )
             if key not in cache:
                 cache[key] = make_piece(o, features, need, land, far)
+                if kind=="building" and not stud:
+                    surface_depth.floors(cache[key],o)
+                if not far and brief.get("profile")!="low_mobile" and brief.get("surfaceDetail") is not False:
+                    surface_depth.accents(cache[key],o,mode)
+                if quality=="high" and not stud:rock_forms.fit(cache[key],o,land)
                 environment.age(cache[key],o.get("patina",0),o.get("_tier",quality),o.get("seed",7))
             kit = cache[key]
             cost = sum(map(len, kit.groups.values()))
@@ -910,7 +1001,7 @@ def build(brief, out):
             if can and (
                 any(a.intersects(b) for a in trial for b in prior)
                 or any(
-                    (b.solid or kind in shrubs.KINDS) and b.covers(p, q, need[0], need[1])
+                    (b.solid or kind in shrubs.KINDS) and b.covers(p, q, max(need[0],route.get("width",0)), max(need[1],route.get("height",0)))
                     for b in trial
                     for route in plan["routes"]
                     if route["kind"] != "sight"
@@ -1085,11 +1176,13 @@ def build(brief, out):
             if not auto and not o.get("optional", False):
                 raise ValueError("cannot relocate required object " + objid + " without collision")
             log.append([objid, "omitted after checks"])
+    grass_report=grass.build(brief,land,specs,records,catalog,assets,register,f,used,out,bank)
+    count+=grass_report["triangles"]
     if (
         not plan["objects"]
         and quality != "auto"
         and (
-            any(row[1] == "grass replaced by green ground" for row in log)
+            grass_report["triangles"] or any(row[1] == "grass replaced by green ground" for row in log)
             or any(o["kind"] in ("meadow", "tuft") for o in specs)
         )
     ):
@@ -1110,6 +1203,7 @@ def build(brief, out):
         raise ValueError("provide at least one physical landmark")
     # Allocate non-obstacle triangles to the cost report without blocking sight or walking.
     report = layout_check.check(plan)
+    report["grass"]=grass_report
     report["doorTravel"]=entrances.check(door_data,plan,need)
     report["issues"].extend(report["doorTravel"])
     if interiors:
@@ -1228,7 +1322,7 @@ def build(brief, out):
         instances=records,
         views=brief["views"],
         lighting=look,
-        water=brief.get("water", []),
+        water=brief.get("water", []), hydrology=getattr(land,"hydrology",{}),
         curtainMotion=bool(brief.get("curtainMotion", False)),
         weather=brief.get("weather", "clear"),
         routes=plan["routes"],
@@ -1254,7 +1348,12 @@ def build(brief, out):
         scene["animals"] = rigged_animals.placements(brief, land)
     write(out / "manifest.json", scene)
     write(out / "plan.json", plan)
-    write(out / "report.json", report)
     write(out / "blueprint.json", brief)
     (out / "World.glb").write_bytes(materials.combine(assets, records))
+    if grass_report["active"]:grass.verify_world(out,grass_report)
+    report["issues"].extend([["grass", e] for e in grass_report["issues"]])
+    write(out/"report.json",report)
+    import binding_proof as registry
+    registry.evidence(out,brief,mode,[r for entry in catalog.values() for r in entry['surfaceBindings']],
+                      [out/'World.glb',*out.glob('*.json'),*assets.glob('*.glb'),*maps.glob('*.png')])
     return scene, report, land

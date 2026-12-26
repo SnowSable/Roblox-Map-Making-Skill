@@ -1,6 +1,8 @@
 """Course-aligned veneer. Local Y up and local -Z front. The backing alone collides."""
 
 import math, random, re
+import shapely as sh
+from construction import divisions, polygons, prism, report
 from kit_geometry import Kit, tint
 
 # length, course height, joint, face relief, default colour
@@ -41,7 +43,8 @@ def prepare(spec, far):
 
 
 def wall(spec, far, need=(4.5, 8)):
-    spec = dict(spec, masonry=spec.get("masonry") or "brick")
+    spec = dict(spec, masonry=spec.get("masonry","brick"))
+    spec.setdefault("wall",UNITS[spec["masonry"]][4] if spec["masonry"] else (189,177,158))
     prepare(spec, far)
     k = Kit()
     w, h, d = [float(spec.get(a, b)) for a, b in [("width", 14), ("height", 9), ("depth", 0.85)]]
@@ -76,7 +79,8 @@ def wall(spec, far, need=(4.5, 8)):
         for sign in (-1, 1):
             core(sign * (w + a) / 4, h / 2, (w - a) / 2, h)
         core(0, (h + b) / 2, a, h - b)
-        spec["returns"] = False
+        spec["_doorCut"] = (a,b)
+        spec.setdefault("returns", False)
     else:
         core(0, h / 2, w, h)
     if spec.get("entry") and door:
@@ -133,6 +137,8 @@ def wall(spec, far, need=(4.5, 8)):
 
 def veneer(k, spec, w, h, end):
     kind = spec.get("masonry")
+    if getattr(k,"construction",{}).get("elevations"):
+        return bonded(k,spec,w,end)
     if not kind:
         return
     if spec.get("_flat"):
@@ -214,10 +220,133 @@ def veneer(k, spec, w, h, end):
 
     draw(w, front, lambda x, y, d: (x, y, -d))
     if spec.get("returns", True):
-        draw(w, [(-w / 2, w / 2, 0, h)], lambda x, y, d: (-x, y, end + d))
+        hidden=spec.get("_bakedSides",[])
+        def baked(vertices):
+            k.face("Distant"+kind.title(),color,*vertices)
+        if "back" in hidden:
+            baked([(x,y,end+.012) for x,y in [(-w/2,0),(w/2,0),(w/2,h),(-w/2,h)]])
+        else:
+            draw(w, front if spec.get("_doorCut") else [(-w / 2, w / 2, 0, h)],
+                 lambda x, y, d: (-x, y, end + d))
         for sign in (-1, 1):
+            if ("left" if sign<0 else "right") in hidden:
+                pts=[(sign*(w/2+.012),y,z) for y,z in [(0,0),(h,0),(h,end),(0,end)]]
+                baked(pts if sign>0 else pts[::-1])
+                continue
             draw(
                 end,
                 [(-end / 2, end / 2, 0, h)],
                 lambda x, y, d: (sign * (w / 2 + d), y, end / 2 + sign * x),
             )
+
+
+def bonded(k,spec,w,d):
+    """Carry a common course datum around the perimeter, cutting all openings and bearings."""
+    info = report(k)
+    kind = spec.get("masonry")
+    flat = spec.get("_flat")
+    if kind:
+        k.groups["Distant"+kind.title() if flat else "Mortar"] = k.groups.pop("Wall")
+    pitch,height,default_gap,projection,default = UNITS[kind or "limestone"]
+    length,course=spec.get("unit",[pitch,height])
+    gap = spec.get("joint",default_gap)
+    depth = spec.get("projection",projection)
+    wear = spec.get("wear",.45)
+    color = spec.get("_color",default)
+    if not (0<gap<min(length,course)*.25 and 0<depth<=.18 and 0<=wear<=1):
+        raise ValueError("invalid masonry unit, joint, projection or wear")
+    rng = random.Random(spec.get("seed",7))
+    record = dict(unit=[length,course],joint=gap,datum=0,faces={},radialUnits=0,repairs=0)
+    perimeter = {"front":0,"right":w,"back":w+d,"left":2*w+d}
+    for face in info["elevations"]:
+        side=face["side"]
+        axis=face["axis"]
+        origin=face["origin"]
+        forward=side in ("front","right")
+        width=w if axis=="x" else d
+        def point(u,y,t):
+            if not forward:
+                u=width-u
+            return (u-w/2,y,origin-face["sign"]*t) if axis=="x" else (origin-face["sign"]*t,y,u)
+
+        x0,x1=face["min"],face["max"]
+        low,high=face["base"],face["top"]
+        # Alternate which side owns the end of the corner stretcher.
+        domain=sh.box(x0-depth,low,x1+depth,high)
+        for index in face["openings"]:
+            opening=info["openings"][index]
+            l,r,bot,top=opening["cut"]
+            if not forward:
+                l,r=width-r,width-l
+            if opening["arch"]:
+                radius=(r-l)*.5
+                center=(l+r)*.5
+                spring=top-radius
+                inner,outer=radius,radius+.33
+                circle=sh.Point(center,spring).buffer(outer,quad_segs=24)
+                hole=sh.box(l-.29,bot-.19,r+.29,spring).union(
+                    circle.intersection(sh.box(l-1,spring,r+1,top+1)))
+                count=max(9,int(math.pi*(radius+.16)/.48)|1)
+                for j in range(count):
+                    start = math.pi*j/count + .012/inner
+                    end = math.pi*(j+1)/count - .012/inner
+                    def at(a,radius):
+                        return center+math.cos(a)*radius,spring+math.sin(a)*radius
+                    key = j==count//2
+                    unit=sh.Polygon([at(start,inner),at(end,inner),at(end,outer),at(start,outer)])
+                    col=tint(spec.get("_color",spec.get("archColor",(203,180,144))),
+                             1.16 if key else rng.uniform(.87,1.05))
+                    prism(k,(kind or "limestone").title()+"Face",col,unit,point,-.026,
+                          depth+.124 if key else depth+.046)
+                    record["radialUnits"]+=1
+            else:
+                hole=sh.box(l-.28,bot-(.194 if bot else .01),r+.28,top+.345)
+                hole=hole.union(sh.box(l-.48,top,r+.48,top+.345))
+            domain=domain.difference(hole)
+        if not kind or flat or (side!="front" and not spec.get("returns",True)):
+            continue
+        if side in spec.get("_bakedSides",[]):
+            prism(k,"Distant"+kind.title(),color,domain.intersection(sh.box(x0,low,x1,high)),point,0,.012)
+            continue
+        sh.prepare(domain)
+        count=0
+        for a,b in divisions(low,high,course,minimum=max(.1,course*.23)):
+            row=math.floor((a+b)*.5/course)
+            lo,hi = a+gap/2,b-gap/2
+            horizontal=axis=="x"
+            extend=depth if bool(row%2)==horizontal else 0.
+            phase=0 if kind=="tile" else (row%2)*.5
+            spans=divisions(x0-extend,x1+extend,length,phase,length*.21,-perimeter[side])
+            for start,stop in spans:
+                l,r=start+gap/2,stop-gap/2
+                block=sh.box(l,lo,r,hi)
+                if not domain.intersects(block):
+                    continue
+                parts=[block] if domain.covers(block) else polygons(domain.intersection(block))
+                for part in parts:
+                    if part.area < .008:
+                        continue
+                    repair = any(p["side"]==side and p["bounds"][0]<=((l+r)/2 if forward else width-(l+r)/2)
+                                  <=p["bounds"][2] and p["bounds"][1]<=(a+b)*.5<=p["bounds"][3]
+                                  for p in spec.get("bondRepairs",[]))
+                    if repair:
+                        record["repairs"]+=1
+                    hue = rng.uniform(-1,1)
+                    gain = 1+(.035 if kind=="tile" else .097)*hue-.19*wear*math.exp(-a/1.4)
+                    shade = tint(color,gain*(1.145 if repair else 1.))
+                    thick = depth*(1+rng.uniform(-.2,.19)*wear)
+                    # Keep the full-depth back and mitre the outer lip at the same joint.
+                    bevel = min(thick*.39,(r-l)*.09,(hi-lo)*.115)
+                    def shaped(u,y,t):
+                        if t>0:
+                            if abs(u-l)<1e-6: u+=bevel
+                            if abs(u-r)<1e-6: u-=bevel
+                            if abs(y-lo)<1e-6: y+=bevel
+                            if abs(y-hi)<1e-6: y-=bevel
+                        return point(u,y,t)
+                    # Only complete rectangular units accept a regular chamfer.
+                    prism(k,kind.title()+"Face",shade,part,shaped if part is block else point,-.007,thick)
+                    count+=1
+        record["faces"][face["id"]]=count
+    if kind or record["radialUnits"]:
+        info["masonry"]=record

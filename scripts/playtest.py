@@ -17,9 +17,10 @@ def navigation(report, plan, ground, brief):
         raise ValueError("navigation.grid must be positive")
     walk = [r for r in plan["routes"] if r["kind"] == "walk"]
     boxes = [Box.read(o) for o in plan["objects"] if o.get("solid", True)]
+    decks={o["id"] for o in plan["objects"] if o.get("walkable")}
     surfaces = []
     for b in boxes:
-        if b.name.endswith("_deck") or (b.size[1] < 0.6 and b.size[0] > 3 and b.size[2] > 3):
+        if b.name in decks or b.name.endswith("_deck") or (b.size[1] < 0.6 and b.size[0] > 3 and b.size[2] > 3):
             surfaces.append(
                 (
                     footprint(
@@ -32,15 +33,17 @@ def navigation(report, plan, ground, brief):
                 )
             )
 
-    def support(x, z):
+    def levels(x, z):
         p = sh.Point(x, z)
         if not ground.region.covers(p):
-            return None
+            return []
         floors = [y for area, y in surfaces if area.covers(p)]
-        if ground.wet.contains(p):
-            return max(floors, default=None)
-        y = ground.floor(x, z)
-        return max([y, *[v for v in floors if v < y + 1.25]])
+        if not ground.wet.contains(p):
+            floors.append(ground.floor(x,z))
+        return sorted(set(floors))
+
+    def support(x,z,y):
+        return min(levels(x,z),key=lambda value:abs(y-value),default=None)
 
     def segment(a, b):
         n = max(1, math.ceil(math.dist(a, b) / min(1, grid / 2)))
@@ -52,7 +55,7 @@ def navigation(report, plan, ground, brief):
         for i, (a, b) in enumerate(zip(route["points"], route["points"][1:])):
             last = None
             for x, y, z in segment(a, b):
-                level = support(x, z)
+                level = support(x, z, y)
                 if (
                     level is None
                     or abs(level - y) > cfg.get("floorTolerance", 0.64)
@@ -74,10 +77,11 @@ def navigation(report, plan, ground, brief):
             return not any(o.covers(a, b, w, h) for o in boxes)
 
         def solve(src, dst):
-            q = [(math.dist(src, dst), 0, (0, 0))]
-            cost = {(0, 0): 0}
+            start=(0,0,src[1])
+            q = [(math.dist(src, dst), 0, start)]
+            cost = {start:0}
             prev = {}
-            world = {(0, 0): tuple(src)}
+            world = {start:tuple(src)}
             while q and len(cost) < cfg.get("maxNodes", 5500):
                 _, g, site = heapq.heappop(q)
                 if g > cost[site]:
@@ -91,27 +95,24 @@ def navigation(report, plan, ground, brief):
                     return list(reversed(path))
                 for dx, dz in [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (-1, 1), (1, -1)]:
                     nb = site[0] + dx, site[1] + dz
-                    if cost.get(nb, math.inf) <= g + grid:
-                        continue
                     x = src[0] + nb[0] * grid
                     z = src[2] + nb[1] * grid
-                    y = support(x, z)
-                    if y is None:
-                        continue
-                    target = (x, y, z)
-                    ng = g + math.dist(p, target)
-                    if ng >= cost.get(nb, math.inf) or not clear(p, target) or not traversable(p, target):
-                        continue
-                    prev[nb] = site
-                    cost[nb] = ng
-                    world[nb] = target
-                    heapq.heappush(q, (ng + math.dist(target, dst), ng, nb))
+                    for y in levels(x,z):
+                        key=(*nb,y)
+                        target=(x,y,z)
+                        ng=g+math.dist(p,target)
+                        if ng>=cost.get(key,math.inf) or not clear(p,target) or not traversable(p,target):
+                            continue
+                        prev[key]=site
+                        cost[key]=ng
+                        world[key]=target
+                        heapq.heappush(q,(ng+math.dist(target,dst),ng,key))
             return []
 
         def traversable(a, b):
             last = None
             for x, y, z in segment(a, b):
-                floor = support(x, z)
+                floor = support(x, z, y)
                 if (
                     floor is None
                     or abs(y - floor) > 0.64
@@ -149,7 +150,7 @@ def navigation(report, plan, ground, brief):
         spawns.append(dict(base=plan["void"]["spawn"],id="GalaxySpawn"))
     for s in spawns:
         p = s["base"]
-        level = support(*p[::2])
+        level = support(p[0],p[2],p[1])
         if (
             level is None
             or abs(level - p[1]) > cfg.get("floorTolerance", 0.64)

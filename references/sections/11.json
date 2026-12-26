@@ -1,0 +1,1077 @@
+{
+ "name": "11 Tropical terraces",
+ "brief": "Rice paddies, marsh outflow, jungle fringe, palms and timber work shelter",
+ "failure": "Overlapping ponds, repeated trees, floating paths or dry channels",
+ "quality": "high",
+ "seed": 821,
+ "rig": {
+  "height": 7.35,
+  "width": 3.3,
+  "grade": 0.36
+ },
+ "profile": "desktop",
+ "evidence": [
+  "P0004",
+  "P0007",
+  "P0159"
+ ],
+ "views": [
+  {
+   "name": "Approach",
+   "eye": [
+    0,
+    5.840000000000001,
+    30
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Choice",
+   "eye": [
+    0.0,
+    7.42,
+    0.5
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Arrival",
+   "eye": [
+    0,
+    8.9,
+    -25
+   ],
+   "target": [
+    0,
+    8.7,
+    -36
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Reverse",
+   "eye": [
+    0,
+    8.7,
+    -26
+   ],
+   "target": [
+    0,
+    3.44,
+    30
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Overview",
+   "eye": [
+    57,
+    64,
+    76
+   ],
+   "target": [
+    0,
+    7,
+    0
+   ],
+   "fov": 66
+  }
+ ],
+ "operations": [
+  {
+   "id": "Box0",
+   "type": "box",
+   "at": [
+    0,
+    -1,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -3.0,
+     0
+    ],
+    "sz": [
+     72,
+     6,
+     84
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Box1",
+   "type": "box",
+   "at": [
+    -16,
+    2.856,
+    -32
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -2.7279999999999998,
+     0
+    ],
+    "sz": [
+     23,
+     5.4559999999999995,
+     15
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water2",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      -16,
+      3.456,
+      -39
+     ],
+     [
+      -16,
+      3.456,
+      -25
+     ]
+    ],
+    "width": 20
+   }
+  },
+  {
+   "id": "Box3",
+   "type": "box",
+   "at": [
+    16,
+    2.856,
+    -32
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -2.7279999999999998,
+     0
+    ],
+    "sz": [
+     23,
+     5.4559999999999995,
+     15
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water4",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      16,
+      3.456,
+      -39
+     ],
+     [
+      16,
+      3.456,
+      -25
+     ]
+    ],
+    "width": 20
+   }
+  },
+  {
+   "id": "Box5",
+   "type": "box",
+   "at": [
+    -16,
+    1.992,
+    -16
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -2.2960000000000003,
+     0
+    ],
+    "sz": [
+     23,
+     4.5920000000000005,
+     15
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water6",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      -16,
+      2.592,
+      -23
+     ],
+     [
+      -16,
+      2.592,
+      -9
+     ]
+    ],
+    "width": 20
+   }
+  },
+  {
+   "id": "Box7",
+   "type": "box",
+   "at": [
+    16,
+    1.992,
+    -16
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -2.2960000000000003,
+     0
+    ],
+    "sz": [
+     23,
+     4.5920000000000005,
+     15
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water8",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      16,
+      2.592,
+      -23
+     ],
+     [
+      16,
+      2.592,
+      -9
+     ]
+    ],
+    "width": 20
+   }
+  },
+  {
+   "id": "Box9",
+   "type": "box",
+   "at": [
+    -16,
+    1.1280000000000001,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.8639999999999999,
+     0
+    ],
+    "sz": [
+     23,
+     3.7279999999999998,
+     15
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water10",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      -16,
+      1.728,
+      -7
+     ],
+     [
+      -16,
+      1.728,
+      7
+     ]
+    ],
+    "width": 20
+   }
+  },
+  {
+   "id": "Box11",
+   "type": "box",
+   "at": [
+    16,
+    1.1280000000000001,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.8639999999999999,
+     0
+    ],
+    "sz": [
+     23,
+     3.7279999999999998,
+     15
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water12",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      16,
+      1.728,
+      -7
+     ],
+     [
+      16,
+      1.728,
+      7
+     ]
+    ],
+    "width": 20
+   }
+  },
+  {
+   "id": "Box13",
+   "type": "box",
+   "at": [
+    -16,
+    0.264,
+    16
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.432,
+     0
+    ],
+    "sz": [
+     23,
+     2.864,
+     15
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water14",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      -16,
+      0.864,
+      9
+     ],
+     [
+      -16,
+      0.864,
+      23
+     ]
+    ],
+    "width": 20
+   }
+  },
+  {
+   "id": "Box15",
+   "type": "box",
+   "at": [
+    16,
+    0.264,
+    16
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.432,
+     0
+    ],
+    "sz": [
+     23,
+     2.864,
+     15
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water16",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      16,
+      0.864,
+      9
+     ],
+     [
+      16,
+      0.864,
+      23
+     ]
+    ],
+    "width": 20
+   }
+  },
+  {
+   "id": "Box17",
+   "type": "box",
+   "at": [
+    -16,
+    -0.6,
+    32
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.0,
+     0
+    ],
+    "sz": [
+     23,
+     2.0,
+     15
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water18",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      -16,
+      0.0,
+      25
+     ],
+     [
+      -16,
+      0.0,
+      39
+     ]
+    ],
+    "width": 20
+   }
+  },
+  {
+   "id": "Box19",
+   "type": "box",
+   "at": [
+    16,
+    -0.6,
+    32
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.0,
+     0
+    ],
+    "sz": [
+     23,
+     2.0,
+     15
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water20",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      16,
+      0.0,
+      25
+     ],
+     [
+      16,
+      0.0,
+      39
+     ]
+    ],
+    "width": 20
+   }
+  },
+  {
+   "id": "Route21",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      0,
+      0,
+      38
+     ],
+     [
+      0,
+      4,
+      -29
+     ]
+    ],
+    "width": 9
+   }
+  },
+  {
+   "id": "Box22",
+   "type": "box",
+   "at": [
+    -30,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.0,
+     0
+    ],
+    "sz": [
+     6,
+     2,
+     80
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Grove23",
+   "type": "grove",
+   "at": [
+    -30.0,
+    0,
+    32
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "young",
+    "wind": 0.35,
+    "h": 10
+   }
+  },
+  {
+   "id": "Grove24",
+   "type": "grove",
+   "at": [
+    -28.63605385976148,
+    0,
+    25
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "adult",
+    "wind": 0.1891058070538489,
+    "h": 11
+   }
+  },
+  {
+   "id": "Grove25",
+   "type": "grove",
+   "at": [
+    -31.13520374296189,
+    0,
+    18
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "old",
+    "wind": -0.14565139279149983,
+    "h": 12
+   }
+  },
+  {
+   "id": "Grove26",
+   "type": "grove",
+   "at": [
+    -30.419123247298387,
+    0,
+    11
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "young",
+    "wind": -0.3464973738101559,
+    "h": 10
+   }
+  },
+  {
+   "id": "Grove27",
+   "type": "grove",
+   "at": [
+    -28.515962630064926,
+    0,
+    4
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "adult",
+    "wind": -0.22877526730226416,
+    "h": 11
+   }
+  },
+  {
+   "id": "Grove28",
+   "type": "grove",
+   "at": [
+    -30.816031666334055,
+    0,
+    -3
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "old",
+    "wind": 0.09928176491212919,
+    "h": 12
+   }
+  },
+  {
+   "id": "Grove29",
+   "type": "grove",
+   "at": [
+    -30.804859377000653,
+    0,
+    -10
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "young",
+    "wind": 0.33605960032762805,
+    "h": 10
+   }
+  },
+  {
+   "id": "Grove30",
+   "type": "grove",
+   "at": [
+    -28.514088966457695,
+    0,
+    -17
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "adult",
+    "wind": 0.2638657890201566,
+    "h": 11
+   }
+  },
+  {
+   "id": "Grove31",
+   "type": "grove",
+   "at": [
+    -30.4318549749976,
+    0,
+    -24
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "old",
+    "wind": -0.05092501183301473,
+    "h": 12
+   }
+  },
+  {
+   "id": "Grove32",
+   "type": "grove",
+   "at": [
+    -31.126480870157515,
+    0,
+    -31
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "young",
+    "wind": -0.31889559165963693,
+    "h": 10
+   }
+  },
+  {
+   "id": "Box33",
+   "type": "box",
+   "at": [
+    30,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.0,
+     0
+    ],
+    "sz": [
+     6,
+     2,
+     80
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Grove34",
+   "type": "grove",
+   "at": [
+    30.0,
+    0,
+    32
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "young",
+    "wind": 0.35,
+    "h": 10
+   }
+  },
+  {
+   "id": "Grove35",
+   "type": "grove",
+   "at": [
+    31.36394614023852,
+    0,
+    25
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "adult",
+    "wind": 0.1891058070538489,
+    "h": 11
+   }
+  },
+  {
+   "id": "Grove36",
+   "type": "grove",
+   "at": [
+    28.86479625703811,
+    0,
+    18
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "old",
+    "wind": -0.14565139279149983,
+    "h": 12
+   }
+  },
+  {
+   "id": "Grove37",
+   "type": "grove",
+   "at": [
+    29.580876752701613,
+    0,
+    11
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "young",
+    "wind": -0.3464973738101559,
+    "h": 10
+   }
+  },
+  {
+   "id": "Grove38",
+   "type": "grove",
+   "at": [
+    31.484037369935074,
+    0,
+    4
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "adult",
+    "wind": -0.22877526730226416,
+    "h": 11
+   }
+  },
+  {
+   "id": "Grove39",
+   "type": "grove",
+   "at": [
+    29.183968333665945,
+    0,
+    -3
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "old",
+    "wind": 0.09928176491212919,
+    "h": 12
+   }
+  },
+  {
+   "id": "Grove40",
+   "type": "grove",
+   "at": [
+    29.195140622999347,
+    0,
+    -10
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "young",
+    "wind": 0.33605960032762805,
+    "h": 10
+   }
+  },
+  {
+   "id": "Grove41",
+   "type": "grove",
+   "at": [
+    31.485911033542305,
+    0,
+    -17
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "adult",
+    "wind": 0.2638657890201566,
+    "h": 11
+   }
+  },
+  {
+   "id": "Grove42",
+   "type": "grove",
+   "at": [
+    29.5681450250024,
+    0,
+    -24
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "old",
+    "wind": -0.05092501183301473,
+    "h": 12
+   }
+  },
+  {
+   "id": "Grove43",
+   "type": "grove",
+   "at": [
+    28.873519129842485,
+    0,
+    -31
+   ],
+   "yaw": 0,
+   "params": {
+    "species": "palm",
+    "age": "young",
+    "wind": -0.31889559165963693,
+    "h": 10
+   }
+  },
+  {
+   "id": "Room44",
+   "type": "room",
+   "at": [
+    0,
+    4,
+    -37
+   ],
+   "yaw": 0,
+   "params": {
+    "style": "court"
+   }
+  }
+ ]
+}

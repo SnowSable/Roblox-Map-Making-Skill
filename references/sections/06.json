@@ -1,0 +1,408 @@
+{
+ "name": "06 Castle river bend",
+ "brief": "Approach bridge, gatehouse, wall walk, village roofs and lower ferry landing",
+ "failure": "Fake voids, repeated roofline, water passing through an abutment",
+ "quality": "high",
+ "seed": 816,
+ "rig": {
+  "height": 7.35,
+  "width": 3.3,
+  "grade": 0.36
+ },
+ "profile": "desktop",
+ "evidence": [
+  "P0094",
+  "P0097",
+  "P0102",
+  "P0043"
+ ],
+ "views": [
+  {
+   "name": "Approach",
+   "eye": [
+    0,
+    5.4,
+    30
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Choice",
+   "eye": [
+    0.0,
+    5.35,
+    7.0
+   ],
+   "target": [
+    0,
+    8,
+    -18
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Arrival",
+   "eye": [
+    0,
+    5.2,
+    -12
+   ],
+   "target": [
+    0,
+    5,
+    -23
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Reverse",
+   "eye": [
+    0,
+    5,
+    -13
+   ],
+   "target": [
+    0,
+    3,
+    30
+   ],
+   "fov": 70
+  },
+  {
+   "name": "Overview",
+   "eye": [
+    57,
+    64,
+    76
+   ],
+   "target": [
+    0,
+    7,
+    0
+   ],
+   "fov": 66
+  },
+  {
+   "name": "Underside",
+   "eye": [
+    4,
+    -6.3,
+    4
+   ],
+   "target": [
+    0,
+    0,
+    0
+   ],
+   "fov": 70
+  }
+ ],
+ "operations": [
+  {
+   "id": "Box0",
+   "type": "box",
+   "at": [
+    0,
+    0,
+    26
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -4.5,
+     0
+    ],
+    "sz": [
+     68,
+     9,
+     24
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Box1",
+   "type": "box",
+   "at": [
+    0,
+    0,
+    -26
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "Platform",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -4.5,
+     0
+    ],
+    "sz": [
+     68,
+     9,
+     24
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Water2",
+   "type": "water",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      -38,
+      -7,
+      0
+     ],
+     [
+      0,
+      -7,
+      0
+     ],
+     [
+      38,
+      -7.5,
+      2
+     ]
+    ],
+    "width": 24
+   }
+  },
+  {
+   "id": "Span3",
+   "type": "span",
+   "at": [
+    0,
+    -8,
+    0
+   ],
+   "yaw": 90,
+   "params": {
+    "system": "arch",
+    "height": 8,
+    "length": 31,
+    "banks": [
+     -1,
+     0.1
+    ]
+   }
+  },
+  {
+   "id": "Route4",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      0,
+      0,
+      30
+     ],
+     [
+      0,
+      0,
+      15.5
+     ]
+    ]
+   }
+  },
+  {
+   "id": "Route5",
+   "type": "route",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "params": {
+    "points": [
+     [
+      0,
+      0,
+      -15.5
+     ],
+     [
+      0,
+      0,
+      -23
+     ]
+    ]
+   }
+  },
+  {
+   "id": "Beacon6",
+   "type": "beacon",
+   "at": [
+    -10,
+    0,
+    -21
+   ],
+   "yaw": 0,
+   "params": {
+    "h": 17,
+    "dial": false
+   }
+  },
+  {
+   "id": "Beacon7",
+   "type": "beacon",
+   "at": [
+    10,
+    0,
+    -21
+   ],
+   "yaw": 0,
+   "params": {
+    "h": 17,
+    "dial": false
+   }
+  },
+  {
+   "id": "Room8",
+   "type": "room",
+   "at": [
+    -23,
+    0,
+    -31
+   ],
+   "yaw": 0,
+   "params": {
+    "style": "gable",
+    "use": "books",
+    "h": 10,
+    "color": [
+     222,
+     195,
+     155
+    ]
+   }
+  },
+  {
+   "id": "Room9",
+   "type": "room",
+   "at": [
+    0,
+    0,
+    -31
+   ],
+   "yaw": 0,
+   "params": {
+    "style": "gable",
+    "use": "bread",
+    "h": 11,
+    "color": [
+     216,
+     157,
+     120
+    ]
+   }
+  },
+  {
+   "id": "Room10",
+   "type": "room",
+   "at": [
+    23,
+    0,
+    -31
+   ],
+   "yaw": 0,
+   "params": {
+    "style": "gable",
+    "use": "books",
+    "h": 12,
+    "color": [
+     199,
+     191,
+     158
+    ]
+   }
+  },
+  {
+   "id": "Box11",
+   "type": "box",
+   "at": [
+    -21,
+    -5,
+    9
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "FerryLanding",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -1.5,
+     0
+    ],
+    "sz": [
+     12,
+     3,
+     7
+    ],
+    "solid": true
+   }
+  },
+  {
+   "id": "Box12",
+   "type": "box",
+   "at": [
+    0,
+    10,
+    -21
+   ],
+   "yaw": 0,
+   "params": {
+    "role": "WallWalk",
+    "color": [
+     164,
+     145,
+     118
+    ],
+    "p": [
+     0,
+     -0.3,
+     0
+    ],
+    "sz": [
+     13,
+     0.6,
+     5
+    ],
+    "solid": true
+   }
+  }
+ ]
+}

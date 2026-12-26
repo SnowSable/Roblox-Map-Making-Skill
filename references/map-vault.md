@@ -1,5 +1,11 @@
 # Map Vault
 
+See [Building from a brief](universal.md) for incomplete matches. Search Construction by function or operation. Results marked component only need adaptation. Use the JSON recipe to regenerate a form at the requested tier.
+
+## Check the notes
+
+Run `python -B scripts/note_audit.py` after updating the paired vault. It reads local Markdown targets with case-sensitive paths, compares component recipes with their JSON files and checks published triangle counts against GLBs. Review visual advice by inspecting the model in its intended setting. Use `map_vault.py refresh` to regenerate catalogues after approved edits, then run status and doctor again.
+
 ## One installation
 
 Choose an explicit `--vault` first, then `MAP_VAULT`, the toolkit's own vault, a sibling Map Vault or the current user's Desktop. An explicit location selects data for this run only. For the bundled installation, run from `Assets/Toolkit`. Keep outputs and personal notes outside that toolkit. Run `python -B scripts/map_vault.py status` before building. The check compares the active skill and bundled files with the index, checks Studio copies and compares model fingerprints with the visual index. If copies differ, preserve local edits and use the matching packaged toolkit. For a missing or damaged library restore the original bundle. An offline project with no vault references can use `--offline`.
@@ -50,7 +56,7 @@ The world builder reads local verified PBR maps and matched sky presets automati
 
 Save uses a new unique folder in Assets/Builds and regenerates the catalog. For manual additions, put the source files inside Assets and run `python scripts/map_vault.py refresh` after reviewing them. Index replaces generated pages under Catalog and the root Map Vault.md. Keep personal annotations separately. Doctor checks recorded hashes, file presence, catalog associations and GLB headers. Use Blender and Studio for appearance, clearance and live performance. Preserve existing working files.
 
-Open [[Vegetation and window depth]] in Map Vault. Search for bush, hedge, fanlight, curtain or blind. Bushes/Models, Windows/Depth and Depth Studies include GLB assets, sidecar measurements, reference-fit examples and Blender sources.
+Open **Vegetation and window depth** in Map Vault. Search for bush, hedge, fanlight, curtain or blind. Bushes/Models, Windows/Depth and Depth Studies include GLB assets, sidecar measurements, reference-fit examples and Blender sources.
 
 ## Doors and lighting
 

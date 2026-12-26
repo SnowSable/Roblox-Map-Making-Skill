@@ -96,95 +96,103 @@ def building(spec, minimum, far=False):
     end = spec.get("depth", 20)
     w = 8 * bays * sx
     h = 11 * floors * sy
-    for role, col, (x, y, z), (dx, dy, dz), pitch in src.blocks:
-        if y >= 11 * floors:
-            continue
-        if spec.get("flatFacade"):
-            if role not in ("Wall", "Pane"):
+    unified = (tier in ("high","hero") and not far and not spec.get("_studTier")
+               and not spec.get("flatFacade") and spec.get("_depth","built")!="bake")
+    if unified:
+        import envelope
+        schedule = envelope.regular(spec,w,end,sx,sy)
+        envelope.build(k,spec,w,end,11*sy,schedule,wall,spec.get("wood",WOOD),spec.get("stone",STONE))
+        window_glass.apply(k,spec.get("window",{}).get("finish","frosted" if style=="shoji" else "clear"))
+    else:
+        for role, col, (x, y, z), (dx, dy, dz), pitch in src.blocks:
+            if y >= 11 * floors:
                 continue
-            if role == "Pane":
-                z, dz = 0.5, 1
-        if role == "Pane" and spec.get("glass") == "open":
-            continue
-        if role == "Pane" and (arched or tier not in ("low", "slop", "far")):
-            continue
-        if role == "Wall":
-            col = wall
-        if role == "Pane" and spec.get("lit"):
-            col = (255, 195, 109)
-        k.box(role, col, (x * sx, y * sy, z), (dx * sx, dy * sy, dz), pitch)
-    sealed=spec.get("facadeOnly") or (spec.get("interior") or {}).get("access")=="facade"
-    if sealed or spec.get("entry"):
-        from entrances import fit
-        fit(k,spec,(5*sx,8.25*sy),(0,0,.36),tier,{"shop":"shop","shoji":"shoji"}.get(style,"fourPanel"),closed=bool(sealed))
-    if (arched or tier not in ("low", "slop", "far")) and spec.get("glass") != "open":
-        idx = 0
-        for floor in range(floors):
-            for col in range(bays):
-                if not floor and col == bays // 2:
+            if spec.get("flatFacade"):
+                if role not in ("Wall", "Pane"):
                     continue
-                display = not floor and style == "shop"
-                x = (col - bays // 2) * 8 * sx
-                y = (floor * 11 + (1.1 if display else 3)) * sy
-                width = (6 if display else 4.5) * sx
-                height = (6.9 if display else 5) * sy
-                glass = spec.get("glass", "clear")
-                role = {"sky": "Pane", "night": "Glow"}.get(glass, "Glass")
-                if arched:
-                    from fanlight import insert
+                if role == "Pane":
+                    z, dz = 0.5, 1
+            if role == "Pane" and spec.get("glass") == "open":
+                continue
+            if role == "Pane" and (arched or tier not in ("low", "slop", "far")):
+                continue
+            if role == "Wall":
+                col = wall
+            if role == "Pane" and spec.get("lit"):
+                col = (255, 195, 109)
+            k.box(role, col, (x * sx, y * sy, z), (dx * sx, dy * sy, dz), pitch)
+        sealed=spec.get("facadeOnly") or (spec.get("interior") or {}).get("access")=="facade"
+        if sealed or spec.get("entry"):
+            from entrances import fit
+            fit(k,spec,(5*sx,8.25*sy),(0,0,.36),tier,{"shop":"shop","shoji":"shoji"}.get(style,"fourPanel"),closed=bool(sealed))
+        if (arched or tier not in ("low", "slop", "far")) and spec.get("glass") != "open":
+            idx = 0
+            for floor in range(floors):
+                for col in range(bays):
+                    if not floor and col == bays // 2:
+                        continue
+                    display = not floor and style == "shop"
+                    x = (col - bays // 2) * 8 * sx
+                    y = (floor * 11 + (1.1 if display else 3)) * sy
+                    width = (6 if display else 4.5) * sx
+                    height = (6.9 if display else 5) * sy
+                    glass = spec.get("glass", "clear")
+                    role = {"sky": "Pane", "night": "Glow"}.get(glass, "Glass")
+                    if arched:
+                        from fanlight import insert
 
-                    insert(
-                        k,
-                        spec,
-                        idx,
-                        x,
-                        y,
-                        0.49,
-                        width,
-                        height,
-                        tier,
-                        "shop" if display else "house",
-                        not (
-                            spec.get("facadeOnly")
-                            or (spec.get("interior") or {}).get("access") == "facade"
-                        ),
+                        insert(
+                            k,
+                            spec,
+                            idx,
+                            x,
+                            y,
+                            0.49,
+                            width,
+                            height,
+                            tier,
+                            "shop" if display else "house",
+                            not (
+                                spec.get("facadeOnly")
+                                or (spec.get("interior") or {}).get("access") == "facade"
+                            ),
+                        )
+                        k.blocks.append(
+                            ("GlazingBarrier", STONE, (x, y + height / 2, 0.49), (width, height, 0.08), 0)
+                        )
+                        idx += 1
+                        continue
+                    k.face(
+                        role,
+                        (255, 192, 100) if role == "Glow" else (148, 187, 210),
+                        (x - width / 2, y, 0.49),
+                        (x - width / 2, y + height, 0.49),
+                        (x + width / 2, y + height, 0.49),
+                        (x + width / 2, y, 0.49),
                     )
                     k.blocks.append(
                         ("GlazingBarrier", STONE, (x, y + height / 2, 0.49), (width, height, 0.08), 0)
                     )
+                    use = "shop" if display else "shoji" if style == "shoji" else "house"
+                    # Keep the ground-level entrance and playable lofts completely clear.
+                    facade_only = (spec.get("interior") or {}).get("access") == "facade" or spec.get(
+                        "facadeOnly", False
+                    )
+                    window_dressing.dress(
+                        k, spec, idx, x, y, 0.49, width, height, tier, use, real=not facade_only
+                    )
                     idx += 1
-                    continue
-                k.face(
-                    role,
-                    (255, 192, 100) if role == "Glow" else (148, 187, 210),
-                    (x - width / 2, y, 0.49),
-                    (x - width / 2, y + height, 0.49),
-                    (x + width / 2, y + height, 0.49),
-                    (x + width / 2, y, 0.49),
-                )
-                k.blocks.append(
-                    ("GlazingBarrier", STONE, (x, y + height / 2, 0.49), (width, height, 0.08), 0)
-                )
-                use = "shop" if display else "shoji" if style == "shoji" else "house"
-                # Keep the ground-level entrance and playable lofts completely clear.
-                facade_only = (spec.get("interior") or {}).get("access") == "facade" or spec.get(
-                    "facadeOnly", False
-                )
-                window_dressing.dress(
-                    k, spec, idx, x, y, 0.49, width, height, tier, use, real=not facade_only
-                )
-                idx += 1
-        window_glass.apply(
-            k, spec.get("window", {}).get("finish", "frosted" if style == "shoji" else "clear")
-        )
-    for side in (-1, 1):
-        k.box("Wall", wall, (side * (w / 2 - 0.45), h / 2, end / 2), (0.9, h, end - 2))
-        if spec.get("flatFacade"):
-            continue
-        for z in (1, end - 0.94):
-            k.box("Trim", WOOD, (side * (w / 2 - 0.37), h / 2, z), (0.89, h, 0.36))
-        k.box("Foundation", STONE, (side * (w / 2 - 0.5), 0.18, end / 2), (1.22, 0.64, end))
-    k.box("Wall", wall, (0, h / 2, end - 0.5), (w, h, 1))
+            window_glass.apply(
+                k, spec.get("window", {}).get("finish", "frosted" if style == "shoji" else "clear")
+            )
+        for side in (-1, 1):
+            k.box("Wall", wall, (side * (w / 2 - 0.45), h / 2, end / 2), (0.9, h, end - 2))
+            if spec.get("flatFacade"):
+                continue
+            for z in (1, end - 0.94):
+                k.box("Trim", WOOD, (side * (w / 2 - 0.37), h / 2, z), (0.89, h, 0.36))
+            k.box("Foundation", STONE, (side * (w / 2 - 0.5), 0.18, end / 2), (1.22, 0.64, end))
+        k.box("Wall", wall, (0, h / 2, end - 0.5), (w, h, 1))
     k.box("Floor", spec.get("floorColor", (155, 111, 78)), (0, -0.21, end / 2), (w, 0.42, end))
     # Open lofts retain a clear floor to ceiling volume. Optional stair flights run along the side.
     if spec.get("stairs") and floors > 1:
@@ -241,10 +249,15 @@ def building(spec, minimum, far=False):
     if kind not in ("flat", "hip", "pagoda", "gable", "dome", "spire"):
         raise ValueError("unknown roof " + kind)
     height = spec.get("rise", min(w, end) * 0.34)
+    pitched = (kind in ("gable","hip") and tier in ("hero","high") and not far
+               and not spec.get("_studTier") and spec.get("_depth","built") != "bake")
     k.box("Fascia", WOOD, (0, h + 0.19, end / 2), (w + 2.7, 0.38, end + 2.7))
     if spec.get("_studTier") and kind!="flat":
         import stud_world
         stud_world.roof(k,kind,roof,w,end,h,height,spec["_studTier"])
+    elif pitched:
+        from roof_build import pitched as build_pitched
+        build_pitched(k, spec, w, end, h+.37, roof)
     elif kind == "dome":
         dome(k, "Roof", roof, (0, h + 0.36, end / 2), min(w, end) * 0.5, height, 32, 9)
         tube(k, "Finial", GOLD, (0, h + height, end / 2), (0, h + height + 2, end / 2), 0.35, 0.04)
@@ -307,7 +320,7 @@ def building(spec, minimum, far=False):
                                 gable_frame(k, roofline(side, 1, 0), roofline(side, 1, 1))
                             continue
                         k.face("Roof", tint(roof, 0.96 + 0.06 * (i % 2)), p, q, r, s)
-                        if spec.get("covering") and tier in ("high","hero") and not far:
+                        if spec.get("covering") and tier in ("high","hero") and not far and spec.get("_depth","built")=="built":
                             import environment
                             environment.tiles(k,roof,p,q,r,s,spec["covering"],tile_rng)
                         if not far and i % 2 == 0:
@@ -363,7 +376,7 @@ def building(spec, minimum, far=False):
                     0.025,
                     12,
                 )
-        if kind == "gable":
+        if kind == "gable" and "chimney" not in spec.get("roofDetails", []):
             k.box("Chimney", STONE, (0.23 * w, h + height * 0.68, end * 0.72), (2, 1.52 * height, 2))
             k.box("Trim", WOOD, (0.23 * w, h + height * 1.45, end * 0.72), (2.38, 0.38, 2.38))
     if not far:
@@ -373,12 +386,15 @@ def building(spec, minimum, far=False):
         import direction
 
         if not spec.get("reducedTrim"):
-            direction.finish(k, spec, w, h, end, sx, sy, roof)
+            details = spec.get("roofDetails", [])
+            finish = dict(spec, drainage=False) if pitched or "gutter" in details else spec
+            direction.finish(k, finish, w, h, end, sx, sy, roof)
     import masonry
 
     masonry.veneer(k, spec, w, h, end)
     import environment
-    environment.extras(k,spec,w,h,end)
+    if not pitched:
+        environment.extras(k,spec,w,h,end)
     return k
 
 
@@ -409,7 +425,7 @@ def arch(width, height, depth=2, material=STONE, far=False):
     return k
 
 
-def prop(kind, seed=2, far=False):
+def prop(kind, seed=2, far=False, spec=None):
     import shrubs
     import lighting_fixtures as lamps
     import doors
@@ -447,7 +463,10 @@ def prop(kind, seed=2, far=False):
                     box("Board", WOOD, s * (w / 2 - 0.08), 0.32 + j * 0.54, 0, 0.16, 0.51, 1.62)
                 if kind == "cart":
                     tube(k, "Wheel", METAL, (0, 1, s * 0.9), (0, 1, s * 1.33), 1, n=16)
-        if kind == "stall":
+        if kind == "stall" and not far and (spec or {}).get("_tier","high") in ("hero","high"):
+            from fabric_build import stall
+            stall(k, spec or {}, rng, tall+.105)
+        elif kind == "stall":
             for s in (-1, 1):
                 box("Frame", WOOD, 2.28 * s, 3.9, 0.78, 0.24, 7.8, 0.24)
             for i in range(9):

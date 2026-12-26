@@ -1,0 +1,31 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Field reference finder</title>
+<style>body{background:#f5f3eb;color:#213738;font:16px/1.5 system-ui;margin:4%}h1{font-size:36px;margin:0}form{display:flex;gap:.7em;flex-wrap:wrap}input,select,button{padding:10px;border:1px solid #8a9891;background:white;border-radius:4px;font:inherit}a{color:#10624e;margin-right:.8em}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:1em}article{background:white;padding:1em;border-top:4px solid #39786b}img{width:100%;max-height:380px;object-fit:contain}summary,button{cursor:pointer}small{overflow-wrap:anywhere}:focus-visible{outline:3px solid #bc4f0e}</style>
+<h1>Field reference finder</h1><p>Search by ID or subject. Try <b>basalt without granite</b>. Filters describe related study context and checks. Photos are reference material, not proof of a repair.</p>
+<form><input type=search aria-label="Search by ID or phrase" placeholder="Q0001 or weathered rock"><button type=reset>Reset</button></form>
+<p role=status></p><main></main><button id=more>Show more</button><script>
+const rows=/*DATA*/;
+function rank(query,filters){
+ let [q,excluded='']=query.toLowerCase().split(' without '),tokens=x=>x.match(/[a-z0-9]+/g)||[],result=[];
+ for(let r of rows){
+ if(Object.entries(filters).some(([k,v])=>v&&r[k]!==v))continue;
+ let title=(r.subject+' '+r.family).toLowerCase(),text=title+' '+r.terms;
+ if(tokens(excluded).some(w=>text.includes(w)))continue;
+ if(q.trim().startsWith('mode-')||/^[a-z]+[0-9]+$/.test(q.trim())?q.trim()!==r.id.toLowerCase():q.trim()&&!tokens(q).some(w=>text.includes(w)))continue;
+ result.push([r,tokens(q).reduce((s,w)=>s+8*title.includes(w)+Number(text.includes(w)),0)])}
+ return result.sort((a,b)=>b[1]-a[1]||a[0].id.localeCompare(b[0].id)).map(a=>a[0])
+}
+const el=(tag,parent,text)=>{let n=document.createElement(tag);parent.append(n);if(text)n.textContent=text;return n},form=document.querySelector('form'),main=document.querySelector('main'),more=document.querySelector('#more'),filters={};
+for(let key of ['family','scale','environment','quality','failure']){
+ let s=filters[key]=el('select',form);s.setAttribute('aria-label',key);s.add(new Option('Any '+key,''));for(let v of [...new Set(rows.map(r=>r[key]))].sort())s.add(new Option(v,v))}
+let count=18;
+function draw(){
+ let list=rank(form.querySelector('input').value,Object.fromEntries(Object.entries(filters).map(([k,v])=>[k,v.value])));
+ main.replaceChildren();document.querySelector('[role=status]').textContent=list.length?list.length+' references':'No matches. Clear a filter or change the phrase.';more.hidden=count>=list.length;
+ for(let r of list.slice(0,count)){let box=el('article',main);el('small',box,r.id+' · '+r.environment+' · '+r.scale);el('h3',box,r.subject);el('p',box,r.quality+' · Check '+r.failure);
+ for(let [name,url] of Object.entries(r.links))el('a',box,name).href=url;
+ let panel=el('details',box);el('summary',panel,'Show photo and credit');panel.ontoggle=()=>{if(!panel.open||panel.children.length>1)return;
+ if(r.photo){let pic=el('img',panel);pic.alt=r.subject;pic.onerror=()=>pic.replaceWith('Preview unavailable. The recipe is still available.');pic.src=r.photo}else el('p',panel,'Preview unavailable.');
+ el('small',panel,r.credit);if(/^https?:/.test(r.source))el('a',panel,'Source').href=r.source}}
+}
+form.oninput=()=>{count=18;draw()};form.onreset=()=>setTimeout(draw);form.onsubmit=e=>e.preventDefault();more.onclick=()=>{count+=18;draw()};draw();
+</script></html>

@@ -211,6 +211,7 @@ def index(root):
     errors = []
     cached = {}
     files = json.loads((root / "Index.json").read_bytes())
+    exact={path.casefold():path for path in files}
     for rel, row in files.items():
         if not rel.lower().endswith(".glb"):
             continue
@@ -240,8 +241,9 @@ def index(root):
             ]
             links = []
             for ext in [".glb", ".blend", ".rbxmx", ".json", ".md"]:
-                sibling = path.with_suffix(ext)
-                if sibling.exists():
+                name=Path(rel).with_suffix(ext).as_posix()
+                if name in files or name.casefold() in exact:
+                    sibling=root/'Assets'/(name if name in files else exact[name.casefold()])
                     links.append(
                         "["
                         + ext[1:]

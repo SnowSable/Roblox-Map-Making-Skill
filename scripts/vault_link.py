@@ -10,6 +10,8 @@ import re
 _session = ContextVar("map_build", default=None)
 SUFFIXES = {".py", ".luau", ".json", ".yaml", ".txt", ".md"}
 FAMILIES = {
+    "Environment trials",
+    "Construction",
     "Galaxy",
     "Stud worlds",
     "Doors",
@@ -21,6 +23,7 @@ FAMILIES = {
 }
 TYPES = {"recipe", "model", "image", "source", "brief", "sound", "material"}
 FIELDS = {
+    "facings", "roots",
     "kind",
     "design",
     "finish",
@@ -38,6 +41,7 @@ FIELDS = {
     "use",
     "height",
     "quality",
+    "colors","parts","colliders","pad","materials","solid","label","finishFamily","wallFinish","floorFinish","covering","hiddenSides",
 }
 
 
@@ -176,10 +180,13 @@ def describe(rel, file):
         for v in [*recipe.values(), *recipe.get("window", {}).values()]
         if isinstance(v, str)
     ]
+    meta=json.loads(file.with_suffix('.json').read_bytes()).get('catalog',{})
+    props={k:meta[k] for k in ('shape','connection','function','style','dimensions','finishes','triangles','origin','verification') if k in meta}
     return dict(
+        catalogInfo=props,
         recipe=rel[:-4] + ".json",
         kind=recipe["kind"],
-        terms=" ".join(words),
+        terms=" ".join(words+[str(x) for x in props.values()]+[part["op"] for part in recipe.get("parts",[]) if isinstance(part,dict) and "op" in part]),
         sampleMode=recipe.get("quality"),
     )
 
@@ -239,6 +246,7 @@ def category(k):
         return "source"
     if ext in (".wav", ".ogg"):
         return "sound"
+    if k.startswith('Environment trials/') and k.endswith('/Design.json'):return 'brief'
     if k.startswith("Galaxy Studies/") and k.endswith("/Brief.json"):return "brief"
     if k.startswith("Toolkit/references/") and ext == ".json":
         return "brief"
@@ -266,6 +274,8 @@ def rank(rel, row, query, mode=None):
         material = 8 * int("color" in name) + 3 * int(requested in full)
     return (
         material
+        + 30*int(words==name)
+        - 35*int(words in ({"wall"},{"walls"}) and bool(name & {"lantern","light","lamp","sconce"}))
         + int(bool(row.get("recipe"))) * 15
         + len(words & name) * 6
         + len(words & terms) * 3
@@ -301,6 +311,7 @@ def details(root, rows, sheets, rel):
         out["kind"] = row["kind"]
         if row.get("sampleMode"):
             out["sampleMode"] = row["sampleMode"]
+    if row.get('catalogInfo'):out['info']=row['catalogInfo']
     if rel in sheets and sheets[rel]["sha"] == row["sha256"]:
         meta = sheets[rel]
         sheet = vault.safe(root / "Visual library", meta["thumbnail"])
@@ -315,9 +326,30 @@ def details(root, rows, sheets, rel):
     return out
 
 
-def find(root, rows, query, kind=None, mode=None, limit=10):
+def find(root, rows, query, kind=None, mode=None, limit=10, *, max_triangles=None, max_width=None, connection=None, broaden=False, sheets=None):
+    from discovery import interpret
+    if limit<=0:return []
+    constraints=interpret(query)
+    if constraints['exclude']:
+        import re
+        forbidden=re.compile(r'\b(?:'+'|'.join(map(re.escape,constraints['exclude']))+r')s?\b',re.I)
+        rows={k:v for k,v in rows.items() if not forbidden.search(k.replace('_',' ')+' '+v.get('terms',''))}
+        query=constraints['positive']
+        if not query:return []
     db = root / "Visual library/search.json"
-    sheets = json.loads(db.read_bytes()) if db.is_file() else {}
+    if sheets is None:sheets = json.loads(db.read_bytes()) if db.is_file() else {}
+
+    if max_triangles is not None or max_width is not None or connection:
+        def compatible(k):
+            meta=rows[k].get('catalogInfo',{})
+            preview=sheets.get(k,{})
+            if preview.get('sha')!=rows[k]['sha256']:preview={}
+            size=meta.get('dimensions',preview.get('size'))
+            if max_width is not None and (not size or size[0]>max_width):return False
+            if max_triangles is not None and meta.get('triangles',preview.get('triangles',float('inf')))>max_triangles:return False
+            if connection and meta.get('connection',rows[k].get('anchor'))!=connection:return False
+            return True
+        rows={k:v for k,v in rows.items() if compatible(k)}
 
     def score(k):
         if "modes" in rows[k] and mode not in rows[k]["modes"]:
@@ -330,7 +362,15 @@ def find(root, rows, query, kind=None, mode=None, limit=10):
 
     hits = [(n, k) for k in rows if (n := score(k)) is not None]
     hits.sort(key=lambda item: (-item[0], len(item[1]), item[1]))
-    return [details(root, rows, sheets, k) for _, k in hits[: max(0, limit)]]
+    if not hits:
+        from discovery import alternatives
+        return alternatives(root,rows,query,mode,kind,limit,sheets)
+    matches=[details(root, rows, sheets, k) for _, k in hits[:max(0,limit)]]
+    if (broaden or (len(tokens(query))>=3 and len(matches)==1)) and len(matches)<limit:
+        from discovery import alternatives
+        used={k for _,k in hits}
+        matches+=alternatives(root,{k:v for k,v in rows.items() if k not in used},query,mode,kind,limit-len(matches),sheets)
+    return matches
 
 
 def verify(root, path):

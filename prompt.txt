@@ -1,5 +1,7 @@
 Use KyronixStudiosMaps ($kyronixstudiosmaps) to build a playable Roblox map from my brief and attached concept images.
 
+When there is no close example, follow references/universal.md. Preserve my layout constraints, make and inspect concept views, design missing structures, check a representative section and verify the finished environment against my brief.
+
 For an optional shortcut, start the request with /high, /medium, /low, /slop, /auto, /studhigh, /studmedium, /studlow, /studslop /zone or /galaxy. For cosmic worlds read references/galaxy.md and choose sky, environment or world scope. Without a shortcut, match the style of my references unless I specify a quality mode. Apply that choice to the whole scene and keep my device budget separate.
 
 Start in Map Vault on the current user's Desktop. Read references/map-vault.md and use scripts/map_vault.py to find and inspect relevant files. Follow references/surfaces.md for physical masonry, worn tile, asphalt, skies and cloud banks. Compare depth under angled light, inspect openings, follow road curves with markings and check cloud shape against my images. Keep simpler treatments when my concept calls for them.
